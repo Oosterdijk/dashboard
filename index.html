@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="nl" data-skin="netwurker">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07060d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Netwurker Dashboard</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  everyday tool, loud: a netrunner's deck, all live readouts
+   IDEA   the HUD of a cyberdeck jacked into the net: angled panels, neon traces, status feeds
+   PICTURE a live frametime oscilloscope under a huge clock, and a dotted world map tracking the ISS
+   COLOUR near-black violet ground, cyan lead, magenta support, acid yellow accent (skins swap these)
+   TYPE   Chakra Petch for labels and titles, JetBrains Mono for every number
+   LAYOUT laptop: 12-col grid, clock+trace 8 wide beside weather; phone: one column, dock at bottom */
+:root{color-scheme:dark;--bg:#07060d;--bg2:#0c0a17;--panel:#100d1e;--line:#2b2550;--ink:#e3e8ff;--dim:#8c91b8;--c1:#00e5ff;--c2:#ff2a6d;--c3:#f3e600;--ok:#3dffa8}
+:root[data-skin=ice]{--bg:#050912;--bg2:#08101e;--panel:#0b1526;--line:#1e3354;--c1:#7cc4ff;--c2:#b79bff;--c3:#ffffff}
+:root[data-skin=toxic]{--bg:#040805;--bg2:#08100a;--panel:#0b160e;--line:#1f3d27;--c1:#39ff88;--c2:#ff4fd8;--c3:#f3e600}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;background:var(--bg)}
+body{margin:0;min-height:100%;background:radial-gradient(1200px 600px at 80% -10%,color-mix(in srgb,var(--c2) 14%,transparent),transparent 70%),radial-gradient(900px 500px at -10% 30%,color-mix(in srgb,var(--c1) 10%,transparent),transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 "Chakra Petch",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);z-index:50}
+a{color:var(--c1)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--c3);outline-offset:2px}
+.mono,.kv dd,code,pre,.num{font-family:"JetBrains Mono",ui-monospace,monospace}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px max(16px,3vw);padding-top:max(12px,env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand b{font-size:22px;letter-spacing:.04em;text-shadow:2px 0 var(--c2),-2px 0 color-mix(in srgb,var(--c1) 70%,transparent)}
+.brand small{color:var(--dim);font:13px "JetBrains Mono",monospace}
+.link{font:13px "JetBrains Mono",monospace;color:var(--dim);white-space:nowrap}
+.link i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--c2);box-shadow:0 0 8px var(--c2)}
+.link i.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.kb{border:1px solid var(--c1);background:color-mix(in srgb,var(--c1) 10%,transparent);color:var(--c1);padding:8px 14px;min-height:40px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.kb kbd{font:12px "JetBrains Mono",monospace;border:1px solid currentColor;padding:1px 5px;margin-right:6px}
+.tick{overflow:hidden;border-bottom:1px solid var(--line);background:var(--bg2);white-space:nowrap}
+.tk{display:inline-flex;gap:36px;padding:7px 0;font:13px "JetBrains Mono",monospace;animation:mq 45s linear infinite}
+.tk span b{color:var(--ink);font-weight:700}.tk .up{color:var(--ok)}.tk .dn{color:var(--c2)}.tk em{color:var(--dim);font-style:normal}
+@keyframes mq{to{transform:translateX(-50%)}}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;padding:16px max(16px,3vw) 96px;max-width:1500px;margin:0 auto}
+.p{grid-column:span 6;position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 92%,var(--c1)),var(--panel) 40%);border:1px solid var(--line);padding:16px 18px 18px;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
+.p::before{content:"";position:absolute;top:0;left:0;width:64px;height:2px;background:var(--c1);box-shadow:0 0 12px var(--c1)}
+.p:focus{outline:none;border-color:var(--c1)}
+.p:focus-visible::before{width:100%}
+.p h2{margin:0 0 12px;font-size:15px;font-weight:600;color:var(--c1);display:flex;gap:10px;align-items:baseline}
+.p h2 i{font:13px "JetBrains Mono",monospace;color:var(--dim);font-style:normal}
+.p h2 .r{margin-left:auto;font:13px "JetBrains Mono",monospace;color:var(--dim)}
+.s8{grid-column:span 8}.s4{grid-column:span 4}
+.sample{font-size:13px;color:var(--c3);opacity:.85}
+.hero .row{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end}
+.bigt{font:800 clamp(54px,10vw,112px)/1 "JetBrains Mono",monospace;letter-spacing:-.04em;color:var(--ink);text-shadow:0 0 24px color-mix(in srgb,var(--c1) 45%,transparent)}
+.bigt span{color:var(--c2)}
+.date{color:var(--dim);font-size:17px;margin-top:6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0;font-size:14px}
+.kv dt{color:var(--dim)}.kv dd{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero .kv{flex:1 1 240px}
+.prog{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 24px;margin:16px 0 12px}
+.bar{font-size:13px;color:var(--dim)}
+.bar div{display:flex;justify-content:space-between}
+.bar b{font:700 13px "JetBrains Mono",monospace;color:var(--ink)}
+.track{height:8px;background:var(--bg2);border:1px solid var(--line);margin-top:4px;position:relative}
+.track>i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--c1),var(--c2));box-shadow:0 0 10px color-mix(in srgb,var(--c1) 60%,transparent)}
+.fig{position:relative;min-height:170px;border:1px solid var(--line);background:var(--bg2)}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig .lg{position:absolute;left:10px;top:8px;font:13px "JetBrains Mono",monospace;color:var(--dim);z-index:1;background:color-mix(in srgb,var(--bg2) 80%,transparent);padding:0 4px}
+.fig .lg b{color:var(--c1)}
+.wx .now{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.wx .temp{font:800 clamp(44px,7vw,68px)/1 "JetBrains Mono",monospace}
+.wx .temp small{font-size:.4em;color:var(--dim)}
+.art{margin:0;font:13px/1.15 "JetBrains Mono",monospace;color:var(--c3);white-space:pre}
+.wx .cond{font-size:18px;font-weight:600}
+.wx .fig{min-height:150px;margin-top:12px}
+.wx form{display:flex;gap:8px;margin-top:12px}
+input,select,textarea{background:var(--bg2);border:1px solid var(--line);padding:10px 12px;font-size:16px;min-height:44px;border-radius:0}
+input:focus,textarea:focus,select:focus{border-color:var(--c1);outline:none;box-shadow:0 0 0 1px var(--c1)}
+input{flex:1}
+.btn{border:1px solid var(--line);background:var(--bg2);padding:8px 14px;min-height:44px;white-space:nowrap}
+.btn:hover{border-color:var(--c1);color:var(--c1)}
+.btn.on,.btn.pri{border-color:var(--c1);background:color-mix(in srgb,var(--c1) 16%,transparent);color:var(--c1)}
+.meters{display:grid;gap:10px;margin-top:14px}
+.iss .fig{min-height:300px}
+.iss .kv{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));display:grid;gap:8px 16px;margin-top:12px}
+.iss .kv div{display:flex;flex-direction:column}
+.iss .kv dd{font-size:16px}
+.log{list-style:none;margin:0;padding:0;max-height:330px;overflow:auto}
+.log li{display:grid;grid-template-columns:28px auto minmax(0,1fr) auto 36px;align-items:center;gap:8px;padding:5px 0;position:relative}
+.log li::before{content:"";position:absolute;left:13px;top:0;bottom:0;width:2px;background:var(--line)}
+.log li:first-child::before{top:50%}.log li:last-child::before{bottom:50%}
+.log .dot{position:relative;z-index:1;width:28px;height:28px;border:0;background:none;padding:0;display:grid;place-items:center}
+.log .dot::after{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--c1);background:var(--bg)}
+.log li.done .dot::after{background:var(--c2);border-color:var(--c2)}
+.log code{color:var(--c3);font-size:13px}
+.log span{overflow-wrap:anywhere}
+.log li.done span{color:var(--dim);text-decoration:line-through}
+.log time{font:13px "JetBrains Mono",monospace;color:var(--dim);white-space:nowrap}
+.log .x{border:0;background:none;color:var(--dim);font-size:20px;min-height:36px}
+.log .x:hover{color:var(--c2)}
+.empty{color:var(--dim);padding:10px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs .btn{min-height:38px;padding:6px 12px;font-size:14px}
+textarea{width:100%;min-height:92px;resize:vertical;font:14px "JetBrains Mono",monospace}
+.out{position:relative;margin-top:10px}
+.out pre{margin:0;padding:12px;background:var(--bg2);border:1px solid var(--line);min-height:92px;max-height:260px;overflow:auto;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--c1)}
+.out .btn{position:absolute;right:6px;top:6px;min-height:32px;padding:4px 10px;font-size:13px;background:var(--panel)}
+.sw{display:inline-block;width:1.2em;height:1.2em;vertical-align:middle;border:1px solid var(--line)}
+.hn ol{margin:0;padding:0;list-style:none;counter-reset:n}
+.hn li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:4px 10px;padding:7px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);counter-increment:n}
+.hn li::before{content:counter(n,decimal-leading-zero);font:700 14px "JetBrains Mono",monospace;color:var(--c2);grid-row:span 2}
+.hn a{color:var(--ink);text-decoration:none;font-weight:600}
+.hn a:hover{color:var(--c1)}
+.hn small{color:var(--dim);font:13px "JetBrains Mono",monospace}
+.pomo .clk{font:800 clamp(48px,8vw,72px)/1 "JetBrains Mono",monospace;margin:6px 0 4px}
+.pomo .mode{color:var(--c3);font:14px "JetBrains Mono",monospace}
+.blocks{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:3px;margin:14px 0}
+.blocks i{height:22px;background:var(--bg2);border:1px solid var(--line)}
+.blocks i.f{background:var(--c1);border-color:var(--c1);box-shadow:0 0 6px var(--c1)}
+.pomo.brk .blocks i.f{background:var(--c2);border-color:var(--c2);box-shadow:0 0 6px var(--c2)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(3,2,8,.78);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 16px}
+.ov.open{display:flex}
+.dlg{width:min(640px,100%);background:var(--panel);border:1px solid var(--c1);box-shadow:0 0 40px color-mix(in srgb,var(--c1) 25%,transparent);padding:14px;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
+.dlg .in{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.dlg .in b{color:var(--c2);font:700 18px "JetBrains Mono",monospace}
+.dlg .in input{border:0;box-shadow:none;background:none;font-family:"JetBrains Mono",monospace}
+.cmds{list-style:none;margin:8px 0 0;padding:0;max-height:50vh;overflow:auto}
+.cmds li{display:flex;justify-content:space-between;gap:12px;padding:9px 10px;cursor:pointer;flex-wrap:wrap}
+.cmds li code{color:var(--c1)}.cmds li span{color:var(--dim);font-size:14px}
+.cmds li.sel{background:color-mix(in srgb,var(--c1) 12%,transparent)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:6px 0 0}
+.keys dt kbd{font:13px "JetBrains Mono",monospace;border:1px solid var(--c1);color:var(--c1);padding:2px 7px}
+.keys dd{margin:0;color:var(--ink)}
+#toast{position:fixed;right:16px;bottom:84px;z-index:70;display:grid;gap:8px;justify-items:end;pointer-events:none}
+#toast div{background:var(--panel);border:1px solid var(--c2);border-left:4px solid var(--c2);padding:8px 14px;font:14px "JetBrains Mono",monospace;max-width:min(420px,90vw);animation:tin .2s ease-out}
+@keyframes tin{from{transform:translateX(20px);opacity:0}}
+#boot{position:fixed;inset:0;z-index:90;background:var(--bg);padding:max(24px,6vh) max(20px,6vw);font:14px/1.7 "JetBrains Mono",monospace;color:var(--c1);transition:opacity .35s}
+#boot .ok{color:var(--ok)}#boot .w{color:var(--c3)}#boot p{margin:0}
+#boot.gone{opacity:0;pointer-events:none}
+#boot small{display:block;margin-top:18px;color:var(--dim)}
+.dock{display:none}
+.glitch .p h2,.glitch .brand b{animation:gl 1.2s steps(2) infinite}
+.glitch .bigt{animation:gl 2.4s steps(3) infinite}
+@keyframes gl{0%{transform:none}20%{transform:translate(2px,-1px);text-shadow:-3px 0 var(--c2),3px 0 var(--c1)}40%{transform:translate(-2px,1px)}60%{transform:none}}
+@media(max-width:1100px){.s8,.s4,.p{grid-column:span 6}.hero,.iss{grid-column:span 12}}
+@media(max-width:700px){
+ .grid{grid-template-columns:minmax(0,1fr);gap:12px;padding-bottom:110px}
+ .p,.s8,.s4,.hero,.iss{grid-column:1/-1}
+ .kb,.link{display:none}
+ .dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;gap:8px;padding:10px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+ .dock button{flex:1;min-height:48px;border:1px solid var(--line);background:var(--panel);font:700 15px "JetBrains Mono",monospace}
+ .dock button.pri{border-color:var(--c1);color:var(--c1)}
+ .iss .fig{min-height:210px}
+ .p h2 i{display:none}
+ .p h2{flex-wrap:wrap}
+ .log li{grid-template-columns:28px minmax(0,1fr) auto 36px}
+ .log code{display:none}
+ .ov{padding-top:8vh}
+}
+@media(prefers-reduced-motion:reduce){.tk{animation:none;flex-wrap:wrap}#toast div{animation:none}.glitch *{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="boot" aria-hidden="true"></div>
+
+<header class="top">
+ <div class="brand">
+  <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4h16l8 8v16H12l-8-8z" fill="none" stroke="var(--c1)" stroke-width="2"/><path d="M10 22V10l12 12V10" fill="none" stroke="var(--c2)" stroke-width="2.5"/></svg>
+  <b>NETWURKER</b><small id="node">node ----</small>
+ </div>
+ <div class="link" id="link"><i></i> feeds verbinden…</div>
+ <button class="kb" id="kbtn" type="button"><kbd>Ctrl K</kbd>commando</button>
+</header>
+<div class="tick" aria-label="Koersen"><div class="tk" id="tick"><span>koersen laden…</span></div></div>
+
+<main class="grid">
+ <section class="p hero s8" id="p-clock" tabindex="0" aria-label="Klok">
+  <h2>Klok <i>// tijd.sys</i><span class="r" id="fps">-- fps</span></h2>
+  <div class="row">
+   <div><div class="bigt" id="hms">--:--<span>:--</span></div><div class="date" id="date"></div></div>
+   <dl class="kv" id="tkv"></dl>
+  </div>
+  <div class="prog" id="prog"></div>
+  <div class="fig" id="trf"><div class="lg"><b>frametime</b> laatste 3 s · lager is sneller</div><canvas id="tr"></canvas></div>
+ </section>
+
+ <section class="p wx s4" id="p-wx" tabindex="0" aria-label="Weer">
+  <h2>Weer <i>// atmos.feed</i><span class="r" id="wxsrc"></span></h2>
+  <div class="now"><pre class="art" id="wxart"></pre><div><div class="temp" id="wxt">--°</div><div class="cond" id="wxc">laden…</div></div></div>
+  <dl class="kv" id="wxkv" style="margin-top:12px"></dl>
+  <div class="fig"><div class="lg"><b>24 uur</b> temperatuur · kans op regen</div><svg id="wxg"></svg></div>
+  <form id="wxf"><input id="wxq" placeholder="Andere stad, bv. Utrecht" autocomplete="off" aria-label="Stad"><button class="btn pri">Zoek</button></form>
+  <div class="sample" id="wxs" hidden>Voorbeelddata: live ophalen lukt hier niet.</div>
+ </section>
+
+ <section class="p s4" id="p-sys" tabindex="0" aria-label="Systeem">
+  <h2>Systeem <i>// htop-lite</i><span class="r" id="up">00:00:00</span></h2>
+  <dl class="kv" id="sys"></dl>
+  <div class="meters" id="met"></div>
+ </section>
+
+ <section class="p iss s8" id="p-iss" tabindex="0" aria-label="ISS-tracker">
+  <h2>ISS-tracker <i>// orbit.lock</i><span class="r" id="isssrc"></span></h2>
+  <div class="fig"><canvas id="map"></canvas></div>
+  <dl class="kv" id="isskv"></dl>
+ </section>
+
+ <section class="p" id="p-todo" tabindex="0" aria-label="Taken">
+  <h2>Taken <i>// git log --oneline</i><span class="r" id="tcount"></span></h2>
+  <form id="tf" style="display:flex;gap:8px;margin-bottom:10px"><input id="tin" placeholder='commit -m "nieuwe taak"' autocomplete="off" aria-label="Nieuwe taak"><button class="btn pri">Commit</button></form>
+  <ul class="log" id="tlog"></ul>
+ </section>
+
+ <section class="p" id="p-tool" tabindex="0" aria-label="Dev-toolbox">
+  <h2>Toolbox <i>// /usr/bin</i></h2>
+  <div class="tabs" id="ttabs"></div>
+  <textarea id="tx" spellcheck="false" aria-label="Invoer"></textarea>
+  <div class="out"><pre id="to"></pre><button class="btn" id="tcp" type="button">Kopieer</button></div>
+ </section>
+
+ <section class="p hn s8" id="p-hn" tabindex="0" aria-label="Hacker News">
+  <h2>Hacker News <i>// top 10</i><span class="r" id="hnsrc"></span></h2>
+  <ol id="hn"><li><span>laden…</span></li></ol>
+  <div class="sample" id="hns" hidden>Voorbeelddata: live ophalen lukt hier niet.</div>
+ </section>
+
+ <section class="p pomo s4" id="p-pomo" tabindex="0" aria-label="Focus-timer">
+  <h2>Focus <i>// pomodoro.exe</i><span class="r" id="pdone"></span></h2>
+  <div class="mode" id="pmode"></div>
+  <div class="clk" id="pclk">25:00</div>
+  <div class="blocks" id="pblk"></div>
+  <div class="ctl"><button class="btn pri" id="pgo" type="button">Start</button><button class="btn" id="prs" type="button">Reset</button><button class="btn" id="psk" type="button">Overslaan</button></div>
+ </section>
+</main>
+
+<nav class="dock" aria-label="Snelmenu"><button class="pri" id="dk1" type="button">&gt;_ commando</button><button id="dk2" type="button">? help</button><button id="dk3" type="button">focus</button></nav>
+
+<div class="ov" id="pal" role="dialog" aria-label="Commando's"><div class="dlg">
+ <div class="in"><b>&gt;_</b><input id="pin" placeholder="typ een commando… (help, theme, weather, todo)" autocomplete="off" spellcheck="false" aria-label="Commando"></div>
+ <ul class="cmds" id="plist"></ul>
+</div></div>
+
+<div class="ov" id="help" role="dialog" aria-label="Sneltoetsen"><div class="dlg">
+ <h2 style="margin:0 0 10px;color:var(--c1);font-size:18px">Sneltoetsen</h2>
+ <dl class="keys">
+  <dt><kbd>Ctrl K</kbd> <kbd>/</kbd></dt><dd>Commando-palet openen</dd>
+  <dt><kbd>j</kbd> <kbd>k</kbd></dt><dd>Volgend / vorig paneel</dd>
+  <dt><kbd>g g</kbd> <kbd>G</kbd></dt><dd>Naar boven / naar beneden</dd>
+  <dt><kbd>t</kbd></dt><dd>Nieuwe taak typen</dd>
+  <dt><kbd>p</kbd></dt><dd>Focus-timer start / pauze</dd>
+  <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Skin: netwurker, ice, toxic</dd>
+  <dt><kbd>?</kbd></dt><dd>Deze hulp</dd>
+  <dt><kbd>Esc</kbd></dt><dd>Sluiten</dd>
+  <dt><kbd>↑↑↓↓←→←→ba</kbd></dt><dd>Probeer maar</dd>
+ </dl>
+</div></div>
+<div id="toast" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const LS={get(k,d){try{const v=localStorage.getItem('nw.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('nw.'+k,JSON.stringify(v))}catch(e){}}};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const nf=(n,d=0)=>Number(n).toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const live={koers:null,weer:null,iss:null,hn:null};
+function setLink(){const v=Object.values(live).filter(x=>x!==null),n=v.filter(Boolean).length;$('#link').innerHTML=`<i class="${n?'on':''}"></i>${n}/${Object.keys(live).length} feeds live`}
+async function getJSON(u,ms=7000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+function toast(m){const d=document.createElement('div');d.textContent=m;$('#toast').append(d);setTimeout(()=>d.remove(),3800)}
+const nodeId=LS.get('node',null)||Math.random().toString(16).slice(2,6);LS.set('node',nodeId);$('#node').textContent='node '+nodeId;
+
+/* ---------- skins ---------- */
+const SKINS=['netwurker','ice','toxic'];
+const redraws=[];
+function skin(n){if(!SKINS.includes(n))return false;document.documentElement.dataset.skin=n;LS.set('skin',n);redraws.forEach(f=>f());return true}
+skin(LS.get('skin','netwurker'));
+
+/* ---------- boot ---------- */
+const boot=$('#boot');
+function runBoot(force){
+ let seen=false;try{seen=sessionStorage.getItem('nw.boot')}catch(e){}
+ if((seen||RM)&&!force){boot.remove();return}
+ try{sessionStorage.setItem('nw.boot','1')}catch(e){}
+ if(!boot.isConnected)document.body.prepend(boot);
+ boot.className='';boot.innerHTML='';
+ const L=[['','NWK-BIOS v4.2 · neurale interface'],['ok',`cpu: ${navigator.hardwareConcurrency||'?'} cores gevonden`],['ok',`geheugen: ${navigator.deviceMemory?'≥'+navigator.deviceMemory+' GB':'versleuteld'}`],['ok',`scherm: ${screen.width}×${screen.height} @${devicePixelRatio}x`],['w','verbinding maken met het net…'],['ok','ice-laag omzeild'],['ok','modules: klok sysmon weer iss taken toolbox hn focus'],['','welkom terug, netwurker.']];
+ let i=0;const step=()=>{if(i<L.length){const [k,t]=L[i++],p=document.createElement('p');p.innerHTML=(k?`<span class="${k}">[ ${k=='ok'?'ok':'..'} ]</span> `:'')+esc(t);boot.append(p);setTimeout(step,110)}else end(500)};
+ const end=ms=>setTimeout(()=>{boot.classList.add('gone');setTimeout(()=>boot.remove(),400)},ms);
+ const sk=document.createElement('small');sk.textContent='tik of druk op een toets om over te slaan';
+ step();setTimeout(()=>boot.append(sk),300);
+ const skip=()=>{i=99;end(0)};boot.addEventListener('click',skip,{once:true});addEventListener('keydown',skip,{once:true});
+}
+runBoot();
+
+/* ---------- clock ---------- */
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const w=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-w);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
+function bar(lbl,val,pct){return `<div class="bar"><div><span>${lbl}</span><b>${val}</b></div><div class="track"><i style="width:${Math.max(0,Math.min(100,pct)).toFixed(2)}%"></i></div></div>`}
+function dur(s){s=Math.max(0,Math.floor(s));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?`${d}d ${h}u ${pad(m)}m`:`${h}u ${pad(m)}m ${pad(s%60)}s`}
+function clock(){
+ const d=new Date(),ep=Math.floor(d/1000);
+ $('#hms').innerHTML=`${pad(d.getHours())}:${pad(d.getMinutes())}<span>:${pad(d.getSeconds())}</span>`;
+ $('#date').textContent=d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const y0=new Date(d.getFullYear(),0,1),y1=new Date(d.getFullYear()+1,0,1),doy=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-y0)/864e5)+1;
+ const nice=Math.ceil((ep+1)/1e8)*1e8;
+ $('#tkv').innerHTML=[['UTC',`${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}Z`],['Unix',nf(ep).replace(/\./g,' ')],['Hex','0x'+ep.toString(16).toUpperCase()],['Binair',(ep>>>0).toString(2).slice(-16)+'…'],['Week',`${isoWeek(d)} · dag ${doy}`],['Epoch '+nice/1e8+'e8','over '+dur(nice-ep)]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+ const sod=d.getHours()*3600+d.getMinutes()*60+d.getSeconds();
+ $('#prog').innerHTML=bar('Dag',nf(sod/864,1)+'%',sod/864)+bar(d.getFullYear(),nf((d-y0)/(y1-y0)*100,2)+'%',(d-y0)/(y1-y0)*100)+bar('Week',nf(((d.getDay()+6)%7*86400+sod)/6048,1)+'%',((d.getDay()+6)%7*86400+sod)/6048);
+ document.title=pomo.run?`${fmt(pomo.left)} · Netwurker`:'Netwurker Dashboard';
+}
+
+/* ---------- frametime trace ---------- */
+const ft=new Array(180).fill(16.7);let lastF=performance.now(),fc=0;
+const trc=$('#tr');
+function fit(c){const r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r)}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return [x,W,H]}
+function drawTr(){
+ const [x,W,H]=fit(trc);if(!W)return;x.clearRect(0,0,W,H);
+ const top=32,bot=H-8,mx=50,Y=v=>bot-(Math.min(v,mx)/mx)*(bot-top),c1=css('--c1'),c2=css('--c2'),dim=css('--line');
+ x.font='13px "JetBrains Mono",monospace';x.lineWidth=1;
+ [16.7,33.3].forEach(v=>{x.strokeStyle=dim;x.setLineDash([4,4]);x.beginPath();x.moveTo(0,Y(v));x.lineTo(W,Y(v));x.stroke();x.setLineDash([]);x.fillStyle=css('--dim');x.textAlign='right';x.fillText(v==16.7?'60 fps':'30 fps',W-8,Y(v)-5)});
+ const n=ft.length,sx=W/(n-1),g=x.createLinearGradient(0,top,0,bot);g.addColorStop(0,c1+'66');g.addColorStop(1,c1+'00');
+ x.beginPath();ft.forEach((v,i)=>i?x.lineTo(i*sx,Y(v)):x.moveTo(0,Y(v)));x.lineTo(W,bot);x.lineTo(0,bot);x.closePath();x.fillStyle=g;x.fill();
+ x.beginPath();ft.forEach((v,i)=>i?x.lineTo(i*sx,Y(v)):x.moveTo(0,Y(v)));x.strokeStyle=c1;x.lineWidth=2;x.shadowColor=c1;x.shadowBlur=8;x.stroke();x.shadowBlur=0;
+ ft.forEach((v,i)=>{if(v>34){x.fillStyle=c2;x.fillRect(i*sx-1.5,Y(v)-1.5,3,3)}});
+}
+function loop(now){const dt=now-lastF;lastF=now;ft.push(Math.min(dt,100));ft.shift();fc++;
+ if(fc%(RM?60:2)===0)drawTr();
+ if(fc%30===0){const a=ft.slice(-30).reduce((s,v)=>s+v,0)/30;$('#fps').textContent=`${Math.round(1000/a)} fps · ${nf(a,1)} ms`}
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);redraws.push(drawTr);
+
+/* ---------- system ---------- */
+const t0=Date.now();let bat=null;
+try{navigator.getBattery?.().then(b=>{bat=b}).catch(()=>{})}catch(e){}
+function ua(){const u=navigator.userAgent,b=(navigator.userAgentData?.brands||[]).find(x=>!/Not|Chromium/.test(x.brand));if(b)return b.brand+' '+b.version;const m=u.match(/(Firefox|Edg|OPR|Chrome|Version)\/(\d+)/);return m?(m[1]=='Version'?'Safari':m[1]=='Edg'?'Edge':m[1])+' '+m[2]:'onbekend'}
+function sys(){
+ const n=navigator,c=n.connection||{},up=(Date.now()-t0)/1000;
+ $('#up').textContent='uptime '+[Math.floor(up/3600),Math.floor(up%3600/60),Math.floor(up%60)].map(pad).join(':');
+ const rows=[['Cores',n.hardwareConcurrency||'?'],['Geheugen',n.deviceMemory?'≥ '+n.deviceMemory+' GB':'niet gedeeld'],['Scherm',`${screen.width}×${screen.height} @${devicePixelRatio}x`],['Venster',`${innerWidth}×${innerHeight}`],['Platform',n.userAgentData?.platform||n.platform||'?'],['Browser',ua()],['Tijdzone',Intl.DateTimeFormat().resolvedOptions().timeZone],['Taal',n.language],['Netwerk',c.effectiveType?`${c.effectiveType} · ${c.downlink??'?'} Mb/s · rtt ${c.rtt??'?'} ms`:'niet gedeeld'],['Status',n.onLine?'online':'OFFLINE']];
+ $('#sys').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');
+ let m='';
+ if(bat)m+=bar('Batterij'+(bat.charging?' ⚡':''),Math.round(bat.level*100)+'%',bat.level*100);
+ const pm=performance.memory;if(pm)m+=bar('JS heap',nf(pm.usedJSHeapSize/1048576,1)+' MB',pm.usedJSHeapSize/pm.jsHeapSizeLimit*100);
+ const dom=document.getElementsByTagName('*').length;m+=bar('DOM-nodes',nf(dom),dom/30);
+ const a=ft.reduce((s,v)=>s+v,0)/ft.length;m+=bar('Render-load',nf(a/16.7*100,0)+'%',a/16.7*50);
+ $('#met').innerHTML=m;
+}
+
+/* ---------- weather ---------- */
+const WMO=[[0,'Helder','sun'],[1,'Overwegend helder','sun'],[2,'Half bewolkt','part'],[3,'Bewolkt','cloud'],[45,'Mist','fog'],[48,'Rijpmist','fog'],[51,'Lichte motregen','rain'],[53,'Motregen','rain'],[55,'Dichte motregen','rain'],[56,'IJzel','rain'],[61,'Lichte regen','rain'],[63,'Regen','rain'],[65,'Zware regen','rain'],[66,'IJzel','rain'],[71,'Lichte sneeuw','snow'],[73,'Sneeuw','snow'],[75,'Zware sneeuw','snow'],[77,'Korrelsneeuw','snow'],[80,'Buien','rain'],[81,'Flinke buien','rain'],[82,'Hevige buien','rain'],[85,'Sneeuwbuien','snow'],[86,'Sneeuwbuien','snow'],[95,'Onweer','storm'],[96,'Onweer met hagel','storm'],[99,'Onweer met hagel','storm']];
+const ART={sun:"  \\   /  \n   .-.   \n― (   ) ―\n   `-’   \n  /   \\  ",part:"  \\  /   \n_ /\"\".-. \n  \\_(   ).\n  /(___(__)\n         ",cloud:"         \n   .--.  \n.-(    ).\n(___.__)_)\n         ",fog:"         \n_ - _ - _\n _ - _ - \n_ - _ - _\n         ",rain:"   .-.   \n  (   ). \n (___(__)\n  ‚ʻ‚ʻ‚ʻ  \n  ‚ʻ‚ʻ‚ʻ ",snow:"   .-.   \n  (   ). \n (___(__)\n  *  *  *\n *  *  * ",storm:"   .-.   \n  (   ). \n (___(__)\n  ‚ϟ‚ʻϟ  \n  ʻ‚ϟ‚ʻ "};
+const DIRS=['N','NO','O','ZO','Z','ZW','W','NW'];
+let city=LS.get('city',{name:'Amsterdam',lat:52.37,lon:4.89}),wx=null;
+function wxSample(){const h=new Date().getHours();return{current:{temperature_2m:6.4,apparent_temperature:3.1,relative_humidity_2m:87,weather_code:3,wind_speed_10m:22,wind_direction_10m:225},hourly:{time:[...Array(24)].map((_,i)=>i),temperature_2m:[...Array(24)].map((_,i)=>+(6+2.2*Math.sin(((h+i)%24-9)/24*2*Math.PI)).toFixed(1)),precipitation_probability:[...Array(24)].map((_,i)=>Math.round(Math.max(0,40*Math.sin(i/4)+20)))}}}
+async function weather(){
+ try{wx=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation_probability&forecast_hours=24&timezone=auto`);live.weer=true}
+ catch(e){wx=wxSample();live.weer=false}
+ setLink();renderWx();
+}
+function renderWx(){
+ if(!wx)return;const c=wx.current,w=WMO.find(x=>x[0]===c.weather_code)||[0,'Onbekend','cloud'];
+ $('#wxart').textContent=ART[w[2]];$('#wxt').innerHTML=`${nf(c.temperature_2m,1)}<small>°C</small>`;$('#wxc').textContent=`${w[1]} · ${city.name}`;
+ $('#wxkv').innerHTML=[['Voelt als',nf(c.apparent_temperature,1)+' °C'],['Wind',`${Math.round(c.wind_speed_10m)} km/u ${DIRS[Math.round(c.wind_direction_10m/45)%8]}`],['Vochtigheid',c.relative_humidity_2m+'%']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+ $('#wxsrc').textContent=live.weer?'open-meteo':'sim';$('#wxs').hidden=live.weer;drawWx();
+}
+function drawWx(){
+ const s=$('#wxg'),W=s.clientWidth,H=s.clientHeight;if(!wx||!W)return;
+ const t=wx.hourly.temperature_2m.slice(0,24),p=wx.hourly.precipitation_probability.slice(0,24),lo=Math.floor(Math.min(...t))-1,hi=Math.ceil(Math.max(...t))+1;
+ const L=8,R=W-8,T=34,B=H-22,X=i=>L+i*(R-L)/(t.length-1),Y=v=>B-(v-lo)/(hi-lo)*(B-T);
+ const bw=(R-L)/t.length*.6,now=new Date().getHours();
+ const bars=p.map((v,i)=>`<rect x="${X(i)-bw/2}" y="${B-(v/100)*(B-T)*.5}" width="${bw}" height="${(v/100)*(B-T)*.5}" fill="var(--c2)" opacity=".45"/>`).join('');
+ const pts=t.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+ const iMax=t.indexOf(Math.max(...t)),iMin=t.indexOf(Math.min(...t));
+ const lab=(i,v,dy)=>`<text x="${Math.min(R-24,Math.max(L+20,X(i)))}" y="${Y(v)+dy}" text-anchor="middle" font-size="13" fill="var(--ink)" font-family="JetBrains Mono" style="paint-order:stroke;stroke:var(--bg2);stroke-width:4px">${nf(v,0)}°</text>`;
+ const ticks=[0,6,12,18].map(i=>`<text x="${X(i)}" y="${H-6}" font-size="13" fill="var(--dim)" font-family="JetBrains Mono" text-anchor="${i?'middle':'start'}">${pad((now+i)%24)}u</text>`).join('');
+ s.innerHTML=`${bars}<polygon points="${L},${B} ${pts} ${R},${B}" fill="var(--c1)" opacity=".12"/><polyline points="${pts}" fill="none" stroke="var(--c1)" stroke-width="2.5"/><circle cx="${X(0)}" cy="${Y(t[0])}" r="4" fill="var(--c3)"/>${lab(iMax,t[iMax],-10)}${iMin!==iMax?lab(iMin,t[iMin],20):''}${ticks}`;
+}
+const wxRO=new ResizeObserver(drawWx);wxRO.observe($('#wxg'));redraws.push(drawWx);
+async function setCity(q){
+ try{const r=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&language=nl&name='+encodeURIComponent(q));const g=r.results?.[0];if(!g){toast(`404: "${q}" niet gevonden`);return}
+  city={name:g.name,lat:g.latitude,lon:g.longitude};LS.set('city',city);toast(`locatie → ${g.name}, ${g.country_code||''}`);weather();drawMap()}
+ catch(e){toast('geocoder onbereikbaar: alleen live beschikbaar')}
+}
+$('#wxf').addEventListener('submit',e=>{e.preventDefault();const q=$('#wxq').value.trim();if(q){setCity(q);$('#wxq').value=''}});
+
+/* ---------- ISS ---------- */
+const D=Math.PI/180,INC=51.64*D,PER=92.68*60;
+const LAND=[[[-168,66],[-162,70],[-140,70],[-120,72],[-95,72],[-80,73],[-62,66],[-55,52],[-66,44],[-76,35],[-81,25],[-90,29],[-97,26],[-97,20],[-87,21],[-83,10],[-78,8],[-92,15],[-105,20],[-112,30],[-118,34],[-124,40],[-125,49],[-135,58],[-150,60],[-165,60]],[[-52,60],[-44,60],[-20,70],[-18,80],[-40,83],[-65,80],[-58,70]],[[-78,8],[-60,10],[-50,0],[-35,-6],[-40,-22],[-48,-28],[-58,-38],[-65,-42],[-68,-55],[-74,-50],[-73,-38],[-71,-18],[-80,-5],[-80,0]],[[-10,36],[-9,43],[-2,44],[-5,48],[2,51],[8,54],[10,58],[5,62],[15,69],[28,71],[40,67],[60,70],[80,73],[105,78],[140,72],[180,68],[180,65],[160,60],[142,52],[140,46],[130,42],[122,40],[122,30],[110,20],[106,10],[100,13],[98,8],[100,3],[104,1],[98,16],[92,22],[80,15],[77,8],[72,20],[67,25],[57,25],[56,26],[50,30],[48,30],[55,22],[59,22],[52,13],[43,12],[35,28],[33,31],[28,37],[26,40],[29,41],[22,40],[20,40],[16,38],[12,44],[13,45],[8,44],[3,43],[-1,37]],[[-17,15],[-17,21],[-10,30],[-6,35],[10,37],[11,33],[20,31],[32,31],[35,28],[43,12],[51,12],[40,-2],[40,-15],[35,-25],[20,-35],[17,-29],[12,-17],[13,-6],[9,4],[-8,4],[-15,10]],[[114,-22],[122,-18],[130,-12],[137,-12],[142,-11],[146,-19],[153,-26],[150,-37],[140,-38],[132,-32],[115,-34]],[[95,5],[105,-6],[120,-9],[140,-8],[150,-6],[141,-2],[125,1],[118,6],[110,2],[100,2]],[[-5,50],[1,51],[2,53],[-3,58],[-6,57],[-5,54]],[[130,31],[136,34],[141,36],[142,44],[140,45],[138,38],[132,34]],[[44,-25],[50,-15],[49,-12],[43,-17]]];
+function inPoly(x,y,p){let o=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)o=!o}return o}
+const DOTS=[];for(let la=81;la>-60;la-=3)for(let lo=-178.5;lo<180;lo+=3)if(LAND.some(p=>inPoly(lo,la,p)))DOTS.push([lo,la]);
+const wrap=l=>((l+540)%360)-180;
+let iss={lat:0,lon:0,alt:418,vel:27580,asc:true,t:Date.now(),model:true};
+function orbit(u0,off){return dt=>{const u=u0+2*Math.PI*dt/PER;return[Math.asin(Math.sin(INC)*Math.sin(u))/D,wrap(Math.atan2(Math.cos(INC)*Math.sin(u),Math.cos(u))/D+off-360*dt/86164)]}}
+function issOrbit(){
+ if(iss.model){const s=Date.now()/1000,u0=2*Math.PI*(s%PER)/PER;return orbit(u0,-(s*360/86164)%360+37)}
+ const r=Math.max(-1,Math.min(1,Math.sin(iss.lat*D)/Math.sin(INC))),ua=Math.asin(r),u0=iss.asc?ua:Math.PI-ua;
+ return orbit(u0,iss.lon-Math.atan2(Math.cos(INC)*Math.sin(u0),Math.cos(u0))/D);
+}
+function hav(a,b,c,d){const x=Math.sin((c-a)*D/2)**2+Math.cos(a*D)*Math.cos(c*D)*Math.sin((d-b)*D/2)**2;return 12742*Math.asin(Math.sqrt(x))}
+let issFail=0;
+async function issPoll(){
+ try{const r=await getJSON('https://api.wheretheiss.at/v1/satellites/25544',5000);iss={lat:r.latitude,lon:r.longitude,alt:r.altitude,vel:r.velocity,asc:iss.model?true:r.latitude>=iss.lat,t:Date.now(),model:false};live.iss=true;issFail=0}
+ catch(e){issFail++;live.iss=false;if(iss.model||issFail>2){iss.model=true;iss.alt=418;iss.vel=27580;const [la,lo]=issOrbit()(0);iss.lat=la;iss.lon=lo}}
+ setLink();drawMap();setTimeout(issPoll,live.iss?5000:60000);
+}
+const mapc=$('#map');
+function drawMap(){
+ const [x,W,H]=fit(mapc);if(!W)return;x.clearRect(0,0,W,H);
+ const P=(lo,la)=>[(lo+180)/360*W,(90-la)/180*H],c1=css('--c1'),c2=css('--c2'),c3=css('--c3'),ln=css('--line'),dm=css('--dim');
+ x.strokeStyle=ln;x.lineWidth=1;
+ for(let lo=-150;lo<180;lo+=30){const [a]=P(lo,0);x.beginPath();x.moveTo(a,0);x.lineTo(a,H);x.stroke()}
+ for(let la=-60;la<90;la+=30){const [,b]=P(0,la);x.beginPath();x.moveTo(0,b);x.lineTo(W,b);x.stroke()}
+ const r=Math.max(1,Math.min(W/360,H/180)*1.1);x.fillStyle=dm;x.globalAlpha=.55;
+ DOTS.forEach(([lo,la])=>{const [a,b]=P(lo,la);x.fillRect(a-r,b-r,r*2,r*2)});x.globalAlpha=1;
+ const f=issOrbit(),seg=(from,to,col,dash)=>{x.strokeStyle=col;x.lineWidth=2;x.setLineDash(dash);x.beginPath();let pv=null;for(let t=from;t<=to;t+=30){const [la,lo]=f(t),[a,b]=P(lo,la);if(pv===null||Math.abs(a-pv)>W/2)x.moveTo(a,b);else x.lineTo(a,b);pv=a}x.stroke();x.setLineDash([])};
+ seg(-PER*.6,0,c2+'88',[]);seg(0,PER*1.2,c1,[6,5]);
+ const [ux,uy]=P(city.lon,city.lat);x.strokeStyle=c3;x.lineWidth=1.5;x.beginPath();x.moveTo(ux-8,uy);x.lineTo(ux+8,uy);x.moveTo(ux,uy-8);x.lineTo(ux,uy+8);x.stroke();
+ x.font='13px "JetBrains Mono",monospace';x.fillStyle=c3;x.textAlign=ux>W-90?'right':'left';x.fillText('jij',ux+(ux>W-90?-10:10),uy-8);
+ const [ix,iy]=P(iss.lon,iss.lat),ph=(Date.now()%2000)/2000;
+ x.strokeStyle=c2;x.globalAlpha=RM?.6:1-ph;x.beginPath();x.arc(ix,iy,6+ph*16,0,7);x.stroke();x.globalAlpha=1;
+ x.fillStyle=c2;x.shadowColor=c2;x.shadowBlur=14;x.beginPath();x.arc(ix,iy,6,0,7);x.fill();x.shadowBlur=0;
+ x.fillStyle=css('--ink');x.textAlign=ix>W-80?'right':'left';x.fillText('ISS',ix+(ix>W-80?-12:12),iy+(iy<20?16:-10));
+ const dist=hav(city.lat,city.lon,iss.lat,iss.lon);
+ $('#isssrc').textContent=iss.model?'model · benadering':'live · wheretheiss.at';
+ $('#isskv').innerHTML=[['Breedte',nf(iss.lat,2)+'°'],['Lengte',nf(iss.lon,2)+'°'],['Hoogte',nf(iss.alt,0)+' km'],['Snelheid',nf(iss.vel,0)+' km/u'],['Afstand tot '+esc(city.name),nf(dist,0)+' km'],['Omloop','92,7 min']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+}
+const mapRO=new ResizeObserver(drawMap);mapRO.observe(mapc);redraws.push(drawMap);
+setInterval(()=>{if(iss.model){const [la,lo]=issOrbit()(0);iss.lat=la;iss.lon=lo}drawMap()},RM?5000:100);
+
+/* ---------- ticker ---------- */
+const COINS=[['bitcoin','BTC'],['ethereum','ETH'],['solana','SOL'],['dogecoin','DOGE'],['cardano','ADA']];
+async function ticker(){
+ let d,ok=true;
+ try{d=await getJSON('https://api.coingecko.com/api/v3/simple/price?vs_currencies=eur&include_24hr_change=true&ids='+COINS.map(c=>c[0]).join(','))}
+ catch(e){ok=false;d={bitcoin:{eur:84210,eur_24h_change:1.8},ethereum:{eur:3120,eur_24h_change:-0.6},solana:{eur:168.4,eur_24h_change:3.2},dogecoin:{eur:0.162,eur_24h_change:-2.1},cardano:{eur:0.71,eur_24h_change:0.4}}}
+ live.koers=ok;setLink();
+ const it=COINS.map(([id,s])=>{const v=d[id];if(!v)return'';const ch=v.eur_24h_change||0;return `<span>${s} <b>€ ${nf(v.eur,v.eur<10?3:v.eur<1000?2:0)}</b> <i class="${ch>=0?'up':'dn'}">${ch>=0?'▲':'▼'} ${nf(Math.abs(ch),2)}%</i></span>`}).join('');
+ const tag=ok?'<em>bron: coingecko · 24u</em>':'<em>voorbeeldkoersen · live geblokkeerd</em>';
+ $('#tick').innerHTML=(it+tag).repeat(RM?1:2);
+ setTimeout(ticker,ok?60000:300000);
+}
+
+/* ---------- Hacker News ---------- */
+async function hn(){
+ let items,ok=true;
+ try{const ids=(await getJSON('https://hacker-news.firebaseio.com/v0/topstories.json')).slice(0,10);items=await Promise.all(ids.map(i=>getJSON(`https://hacker-news.firebaseio.com/v0/item/${i}.json`)))}
+ catch(e){ok=false;const n=Date.now()/1000;items=[['Show HN: Een terminal-dashboard in 4 kB','github.com',412,128],['Waarom je database eigenlijk een log is','blog.example.dev',388,201],['Rust in de Linux-kernel: stand van zaken','lwn.net',301,240],['Een CPU bouwen in een spreadsheet','example.org',275,64],['Ask HN: Wat staat er in jullie dotfiles?','news.ycombinator.com',233,512],['Hoe GPS eigenlijk werkt, interactief','ciechanow.ski',219,47],['SQLite als applicatieformaat','sqlite.org',187,93],['Retro: de geschiedenis van de modem','example.net',140,38]].map(([title,dom,score,desc],i)=>({title,url:'https://'+dom,score,descendants:desc,time:n-3600*(i+1)*1.3,id:0}))}
+ live.hn=ok;setLink();
+ $('#hnsrc').textContent=ok?'live · firebase api':'sim';$('#hns').hidden=ok;
+ $('#hn').innerHTML=items.filter(Boolean).map(it=>{const u=it.url||`https://news.ycombinator.com/item?id=${it.id}`;let dom='';try{dom=new URL(u).hostname.replace(/^www\./,'')}catch(e){}const age=Math.max(1,Math.round((Date.now()/1000-it.time)/3600));
+  return `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(it.title)}</a><small>${esc(dom)} · ${nf(it.score||0)} pt · ${it.id?`<a href="https://news.ycombinator.com/item?id=${esc(it.id)}" target="_blank" rel="noopener" style="color:inherit">${nf(it.descendants||0)} reacties</a>`:nf(it.descendants||0)+' reacties'} · ${age}u</small></li>`}).join('');
+ setTimeout(hn,600000);
+}
+
+/* ---------- todos as git log ---------- */
+const hash=()=>[...crypto.getRandomValues(new Uint8Array(4))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,7);
+let todos=LS.get('todos',null);
+if(!todos){const n=Date.now();todos=[{h:hash(),m:'feat: dashboard live zetten op GitHub Pages',d:false,t:n-36e5},{h:hash(),m:'chore: eigen stad instellen in de weer-widget',d:false,t:n-72e5},{h:hash(),m:'docs: sneltoetsen leren (druk op ?)',d:false,t:n-9e6},{h:hash(),m:'fix: koffiezetapparaat herstarten',d:true,t:n-864e5}]}
+const ago=t=>{const s=(Date.now()-t)/1000;return s<60?'nu':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'u':Math.floor(s/86400)+'d'};
+function renderTodos(){
+ LS.set('todos',todos);const open=todos.filter(t=>!t.d).length;
+ $('#tcount').textContent=`${open} open · ${todos.length-open} merged`;
+ $('#tlog').innerHTML=todos.length?todos.map((t,i)=>`<li class="${t.d?'done':''}" data-i="${i}"><button class="dot" type="button" aria-label="${t.d?'Heropen':'Afvinken'}"></button><code>${t.h}</code><span>${esc(t.m)}</span><time>${ago(t.t)}</time><button class="x" type="button" aria-label="Verwijder">×</button></li>`).join(''):'<li class="empty">working tree clean · niets te doen</li>';
+}
+function addTodo(m){m=m.replace(/^commit\s+-m\s+/i,'').replace(/^["']|["']$/g,'').trim();if(!m)return;const h=hash();todos.unshift({h,m,d:false,t:Date.now()});renderTodos();toast(`[main ${h}] ${m}`)}
+$('#tf').addEventListener('submit',e=>{e.preventDefault();addTodo($('#tin').value);$('#tin').value=''});
+$('#tlog').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li)return;const i=+li.dataset.i;
+ if(e.target.closest('.x')){const [r]=todos.splice(i,1);renderTodos();toast(`git revert ${r.h}`)}
+ else if(e.target.closest('.dot')){todos[i].d=!todos[i].d;renderTodos();if(todos[i].d)toast(`merged ${todos[i].h} → main`)}});
+
+/* ---------- toolbox ---------- */
+const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'='))));
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+function hexToRgb(h){h=h.replace('#','');if(h.length===3)h=[...h].map(c=>c+c).join('');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]}
+function rgbToHsl(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2;let h=0,s=0;if(M!==m){const d=M-m;s=l>.5?d/(2-M-m):d/(M+m);h=M===r?(g-b)/d+(g<b?6:0):M===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[Math.round(h),Math.round(s*100),Math.round(l*100)]}
+const TOOLS={
+ jwt:{n:'JWT',ex:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJuZXR3dXJrZXIiLCJuYW1lIjoiTmV0d3Vya2VyIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzY0OTAwMDAwLCJleHAiOjE3OTY0MzYwMDB9.c2lnbmF0dXJl',f:s=>{const p=s.trim().split('.');if(p.length<2)throw Error('geen geldige JWT (verwacht header.payload.signature)');const h=JSON.parse(b64d(p[0])),b=JSON.parse(b64d(p[1]));let o=`// header\n${JSON.stringify(h,null,2)}\n\n// payload\n${JSON.stringify(b,null,2)}`;['iat','nbf','exp'].forEach(k=>{if(b[k])o+=`\n${k}: ${new Date(b[k]*1000).toLocaleString('nl-NL')}`});if(b.exp)o+=b.exp*1000<Date.now()?'\n⚠ verlopen':'\n✓ nog geldig';return o+'\n\n// handtekening niet gecontroleerd'}},
+ b64:{n:'Base64',ex:'hallo netwurker 👾',f:s=>{let d='';try{d=b64d(s.trim())}catch(e){d='(geen geldige base64)'}return`encode → ${b64e(s)}\n\ndecode → ${d}`}},
+ sha:{n:'SHA-256',ex:'wachtwoord123',f:async s=>{if(!crypto.subtle)throw Error('crypto.subtle niet beschikbaar (alleen via https)');const out=[];for(const a of['SHA-1','SHA-256','SHA-512']){const h=await crypto.subtle.digest(a,new TextEncoder().encode(s));out.push(`${a}\n${[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}`)}return out.join('\n\n')}},
+ uuid:{n:'UUID',ex:'5',f:s=>{const n=Math.min(50,Math.max(1,parseInt(s)||1));return[...Array(n)].map(uuid).join('\n')}},
+ epoch:{n:'Epoch',ex:String(Math.floor(Date.now()/1000)),f:s=>{s=s.trim();if(/^-?\d+$/.test(s)){let n=+s;if(s.length>11)n/=1000;const d=new Date(n*1000);return`lokaal  ${d.toLocaleString('nl-NL')}\nUTC     ${d.toUTCString()}\nISO     ${d.toISOString()}\nhex     0x${Math.floor(n).toString(16)}`}const d=new Date(s);if(isNaN(d))throw Error('typ een timestamp of datum (bv. 2027-01-15 09:00)');return`unix s   ${Math.floor(d/1000)}\nunix ms  ${+d}\nISO      ${d.toISOString()}`}},
+ kleur:{n:'Kleur',ex:'#ff2a6d',f:s=>{const m=s.trim().match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);if(!m)throw Error('typ een hexkleur, bv. #00e5ff');const [r,g,b]=hexToRgb(m[1]),[h,sa,l]=rgbToHsl(r,g,b);return`hex  #${m[1].toLowerCase()}\nrgb  rgb(${r} ${g} ${b})\nhsl  hsl(${h} ${sa}% ${l}%)\nluma ${nf((.2126*r+.7152*g+.0722*b)/255*100,0)}%`}},
+ url:{n:'URL',ex:'zoek?q=netwurker dashboard&taal=nl',f:s=>`encode → ${encodeURIComponent(s)}\n\ndecode → ${(()=>{try{return decodeURIComponent(s)}catch(e){return'(ongeldig)'}})()}`}
+};
+let tool=LS.get('tool','jwt');if(!TOOLS[tool])tool='jwt';
+$('#ttabs').innerHTML=Object.entries(TOOLS).map(([k,v])=>`<button class="btn" type="button" data-t="${k}">${v.n}</button>`).join('');
+async function runTool(){const o=$('#to');try{const r=await TOOLS[tool].f($('#tx').value);o.textContent=r;o.style.color=''}catch(e){o.textContent='✘ '+e.message;o.style.color='var(--c2)'}
+ if(tool==='kleur'){const m=$('#tx').value.trim().match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);if(m)o.style.borderLeft='10px solid #'+m[1];}else o.style.borderLeft=''}
+function pickTool(k){tool=k;LS.set('tool',k);$$('#ttabs .btn').forEach(b=>b.classList.toggle('on',b.dataset.t===k));$('#tx').value=TOOLS[k].ex;runTool()}
+$('#ttabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)pickTool(b.dataset.t)});
+$('#tx').addEventListener('input',runTool);
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('gekopieerd naar klembord')}catch(e){toast('kopiëren geweigerd door browser')}}
+$('#tcp').addEventListener('click',()=>copy($('#to').textContent));
+
+/* ---------- pomodoro ---------- */
+const LEN={focus:25*60,pauze:5*60};
+let pomo=LS.get('pomo',{mode:'focus',left:LEN.focus,run:false,done:0,day:'',end:0});
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+if(pomo.day!==today()){pomo.done=0;pomo.day=today()}
+if(pomo.run)pomo.left=Math.max(0,Math.round((pomo.end-Date.now())/1000));
+const fmt=s=>`${pad(Math.floor(s/60))}:${pad(s%60)}`;
+$('#pblk').innerHTML='<i></i>'.repeat(25);
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.type='square';g.gain.value=.05;o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.25)}catch(e){}}
+function renderPomo(){
+ const tot=LEN[pomo.mode],f=Math.round((1-pomo.left/tot)*25);
+ $('#pclk').textContent=fmt(pomo.left);$('#pmode').textContent=pomo.mode==='focus'?(pomo.run?'focus.exe draait…':'focus.exe gereed'):(pomo.run?'pauze · even weg van het scherm':'pauze gereed');
+ $$('#pblk i').forEach((b,i)=>b.classList.toggle('f',i<f));$('#p-pomo').classList.toggle('brk',pomo.mode==='pauze');
+ $('#pgo').textContent=pomo.run?'Pauze':'Start';$('#pdone').textContent=`vandaag ${pomo.done}×`;$('#dk3').textContent=pomo.run?fmt(pomo.left):'focus';
+ LS.set('pomo',pomo);
+}
+function pomoCmd(c){
+ if(c==='start'||(c==='toggle'&&!pomo.run)){pomo.run=true;pomo.end=Date.now()+pomo.left*1000}
+ else if(c==='pauze'||c==='stop'||c==='toggle'){pomo.run=false}
+ else if(c==='reset'){pomo.run=false;pomo.left=LEN[pomo.mode]}
+ else if(c==='skip'){next()}
+ renderPomo();
+}
+function next(){if(pomo.mode==='focus')pomo.done++;pomo.mode=pomo.mode==='focus'?'pauze':'focus';pomo.left=LEN[pomo.mode];pomo.end=Date.now()+pomo.left*1000;beep();toast(pomo.mode==='pauze'?'focus-blok klaar · pauze gestart':'pauze voorbij · terug de matrix in')}
+setInterval(()=>{if(!pomo.run)return;pomo.left=Math.max(0,Math.round((pomo.end-Date.now())/1000));if(pomo.left<=0)next();renderPomo()},500);
+$('#pgo').addEventListener('click',()=>pomoCmd('toggle'));$('#prs').addEventListener('click',()=>pomoCmd('reset'));$('#psk').addEventListener('click',()=>pomoCmd('skip'));
+$('#dk3').addEventListener('click',()=>pomoCmd('toggle'));
+
+/* ---------- command palette ---------- */
+const CMDS=[['help','Toon alle sneltoetsen'],['theme netwurker','Skin: neon cyaan en magenta'],['theme ice','Skin: koel blauw'],['theme toxic','Skin: zuurgroen'],['weather ','Weer voor een andere stad, bv. weather Rotterdam'],['todo ','Nieuwe taak committen'],['clear done','Afgeronde taken opruimen'],['pomo start','Focus-timer starten'],['pomo pauze','Focus-timer pauzeren'],['pomo reset','Focus-timer resetten'],['uuid','UUID genereren en kopiëren'],['tool jwt','Toolbox: JWT decoderen'],['tool sha','Toolbox: hashes'],['glitch','Glitch-modus aan/uit'],['fullscreen','Volledig scherm'],['reboot','Boot-sequence opnieuw'],['sudo ','Probeer het maar']];
+let sel=0;
+function listCmds(){const q=$('#pin').value.trim().toLowerCase(),f=CMDS.filter(([c,d])=>!q||c.includes(q.split(' ')[0])||d.toLowerCase().includes(q));sel=Math.min(sel,Math.max(0,f.length-1));
+ $('#plist').innerHTML=f.map(([c,d],i)=>`<li class="${i===sel?'sel':''}" data-c="${esc(c)}"><code>${esc(c.trim())}</code><span>${esc(d)}</span></li>`).join('')||'<li><span>Enter voert het commando uit</span></li>'}
+function openPal(){closeAll();$('#pal').classList.add('open');$('#pin').value='';sel=0;listCmds();$('#pin').focus()}
+function closeAll(){$$('.ov').forEach(o=>o.classList.remove('open'))}
+function openHelp(){closeAll();$('#help').classList.add('open')}
+function run(raw){
+ const s=raw.trim(),[c,...r]=s.split(/\s+/),a=r.join(' ');closeAll();if(!c)return;
+ switch(c.toLowerCase()){
+  case'help':case'?':openHelp();break;
+  case'theme':case'skin':skin(a)?toast('skin → '+a):toast('skins: '+SKINS.join(', '));break;
+  case'weather':case'weer':a?setCity(a):toast('gebruik: weather <stad>');break;
+  case'todo':case'commit':addTodo(a);break;
+  case'clear':todos=todos.filter(t=>!t.d);renderTodos();toast('git gc · afgeronde taken opgeruimd');break;
+  case'pomo':case'focus':pomoCmd(a||'toggle');break;
+  case'uuid':{const u=uuid();copy(u);toast(u);break}
+  case'tool':TOOLS[a]?(pickTool(a),$('#p-tool').scrollIntoView({behavior:RM?'auto':'smooth'})):toast('tools: '+Object.keys(TOOLS).join(', '));break;
+  case'glitch':document.body.classList.toggle('glitch');break;
+  case'fullscreen':document.documentElement.requestFullscreen?.().catch(()=>toast('volledig scherm geweigerd'));break;
+  case'reboot':runBoot(true);break;
+  case'sudo':toast(`${nodeId} is niet in het sudoers-bestand. Dit incident wordt gerapporteerd.`);break;
+  case'rm':toast('rm: toegang geweigerd. Netjes geprobeerd.');break;
+  case'whoami':toast('netwurker@'+nodeId);break;
+  case'ls':toast('klok  weer  sysmon  iss  taken  toolbox  hn  focus');break;
+  case'exit':case':q':toast('je kunt het net niet verlaten.');break;
+  default:toast(`${c}: commando niet gevonden · typ help`);
+ }
+}
+$('#pin').addEventListener('input',()=>{sel=0;listCmds()});
+$('#pin').addEventListener('keydown',e=>{const li=$$('#plist li[data-c]');
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+li.length)%Math.max(1,li.length);listCmds()}
+ else if(e.key==='Tab'&&li[sel]){e.preventDefault();$('#pin').value=li[sel].dataset.c;listCmds()}
+ else if(e.key==='Enter'){e.preventDefault();const v=$('#pin').value.trim(),c=li[sel]?.dataset.c;if(v.includes(' ')||!c||CMDS.some(x=>x[0].trim()===v))run(v);else if(c.endsWith(' ')){$('#pin').value=c;listCmds()}else run(c)}});
+$('#plist').addEventListener('click',e=>{const l=e.target.closest('[data-c]');if(!l)return;const c=l.dataset.c;if(c.endsWith(' ')){$('#pin').value=c;$('#pin').focus();listCmds()}else run(c)});
+$$('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeAll()}));
+$('#kbtn').addEventListener('click',openPal);$('#dk1').addEventListener('click',openPal);$('#dk2').addEventListener('click',openHelp);
+
+/* ---------- keys ---------- */
+const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kon=0,lastG=0;
+addEventListener('keydown',e=>{
+ kon=e.key===KON[kon]?kon+1:(e.key===KON[0]?1:0);if(kon===KON.length){kon=0;document.body.classList.toggle('glitch');skin(SKINS[(SKINS.indexOf(document.documentElement.dataset.skin)+1)%3]);toast('>> cheat geactiveerd: ICE doorbroken <<')}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPal();return}
+ if(e.key==='Escape'){closeAll();document.activeElement?.blur?.();return}
+ if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+ const ps=$$('main .p'),i=ps.indexOf(document.activeElement);
+ const go=p=>{p.focus({preventScroll:true});p.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})};
+ switch(e.key){
+  case'/':e.preventDefault();openPal();break;
+  case'?':openHelp();break;
+  case'j':go(ps[Math.min(ps.length-1,i+1)]);break;
+  case'k':go(ps[Math.max(0,i<0?0:i-1)]);break;
+  case'G':scrollTo({top:document.body.scrollHeight,behavior:RM?'auto':'smooth'});break;
+  case'g':if(Date.now()-lastG<500)scrollTo({top:0,behavior:RM?'auto':'smooth'});lastG=Date.now();break;
+  case't':e.preventDefault();$('#tin').focus();break;
+  case'p':pomoCmd('toggle');break;
+  case'1':case'2':case'3':skin(SKINS[+e.key-1]);toast('skin → '+SKINS[+e.key-1]);break;
+ }
+});
+addEventListener('online',()=>{toast('verbinding hersteld');sys()});addEventListener('offline',()=>{toast('verbinding verbroken · offline-modus');sys()});
+
+/* ---------- start ---------- */
+clock();setInterval(clock,250);sys();setInterval(sys,1000);
+renderTodos();setInterval(renderTodos,60000);pickTool(tool);renderPomo();
+setLink();weather();setInterval(weather,900000);issPoll();ticker();hn();
+try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
