@@ -160,10 +160,78 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
 .glitch .p h2,.glitch .brand svg{animation:gl 1.2s steps(2) infinite}
 .glitch .bigt{animation:gl 2.4s steps(3) infinite}
 @keyframes gl{0%{transform:none}20%{transform:translate(2px,-1px);text-shadow:-3px 0 var(--accent)}40%{transform:translate(-2px,1px)}60%{transform:none}}
-@media(max-width:1100px){.s8,.s4,.p{grid-column:span 6}.hero,.iss{grid-column:span 12}}
+.col{grid-column:span 4;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start}
+.col>.p{grid-column:1/-1}
+.inl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:0 0 14px}
+.zones div{border:1px dashed var(--line);border-radius:.55rem;padding:6px 10px;line-height:1.3}
+.zones b{display:block;font:700 20px var(--mono);letter-spacing:-.03em}
+.zones small{color:var(--dim);font-size:13px}
+.days{list-style:none;margin:12px 0 0;padding:0}
+.days li{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto auto;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.days b{font-family:var(--mono)}
+.days span{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.days em,.days strong{font:13px var(--mono);font-style:normal;white-space:nowrap}
+.days strong{font-weight:700;font-size:14px}
+.days em{color:var(--dim)}
+.ghtop{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.heatw{display:grid;gap:6px}
+.heatw small{color:var(--dim);font-size:13px;display:flex;align-items:center;gap:4px}
+.heat{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:3px}
+.heat i,.heatw small i{width:14px;height:14px;border-radius:3px;background:var(--soft);display:block}
+.heat i.l1,.heatw small i.l1{background:color-mix(in srgb,var(--ink) 22%,var(--soft))}
+.heat i.l2,.heatw small i.l2{background:color-mix(in srgb,var(--ink) 45%,var(--soft))}
+.heat i.l3,.heatw small i.l3{background:color-mix(in srgb,var(--ink) 70%,var(--soft))}
+.heat i.l4,.heatw small i.l4{background:var(--ink)}
+.heat i.t{outline:2px solid var(--accent);outline-offset:1px}
+.heat i.x{visibility:hidden}
+.repos{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.repos li{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.repos a{font:700 14px var(--mono);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.repos a:hover{text-decoration:underline;text-decoration-color:var(--accent)}
+.repos small{color:var(--dim);font:13px var(--mono);white-space:nowrap}
+.sub{font:700 13px var(--mono);color:var(--dim);margin:0 0 6px}
+.ev{list-style:none;margin:16px 0 0;padding:0}
+.ev li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:7px 0;border-top:1px dashed var(--line)}
+.ev b{font:700 14px var(--mono);overflow-wrap:anywhere}
+.ev span{color:var(--dim);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev time{font:13px var(--mono);color:var(--dim);grid-row:1;grid-column:2}
+.sites{list-style:none;margin:0;padding:0}
+.sites li{display:grid;grid-template-columns:14px minmax(0,1fr) 76px auto 32px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.led{width:.8rem;height:.8rem;border-radius:50%;background:var(--ink)}
+.led.dn{background:var(--accent);box-shadow:0 0 .6rem var(--accent);animation:blink .9s steps(2) infinite}
+.led.wt{background:#5B6460}
+.sites a{display:block;font:700 14px var(--mono);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sites small{display:block;color:var(--dim);font:13px var(--mono)}
+.sites svg{width:76px;height:26px;display:block}
+.sites .ms{font:700 14px var(--mono);white-space:nowrap;text-align:right}
+.sites .x{border:0;background:none;color:var(--dim);font-size:20px;min-height:32px;border-radius:.4rem}
+.sites .x:hover{color:var(--accent)}
+.tstat{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.tstat div:first-child{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);margin-bottom:6px}
+.tstat b{font:700 14px var(--mono);color:var(--ink)}
+.spk{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:44px}
+.spk i{background:var(--ink);border-radius:2px;min-height:2px;opacity:.85}
+.spk i.t{background:var(--accent);opacity:1}
+.snb{position:relative;aspect-ratio:1;background:var(--ink);border-radius:.65rem;overflow:hidden;touch-action:none;max-width:420px;margin:0 auto;width:100%}
+.snb canvas{position:absolute;inset:0;width:100%;height:100%}
+.snov{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;color:var(--bg);background:color-mix(in srgb,var(--ink) 60%,transparent);cursor:pointer;padding:16px}
+.snov b{font:800 30px var(--mono);letter-spacing:-.03em}
+.snov small{font:13px var(--mono);opacity:.8}
+.snov[hidden]{display:none}
+.dh{margin:0 0 6px;font:700 18px var(--mono)}
+.fm{display:grid;gap:6px}
+.fm label{font-size:14px;color:var(--dim);margin-top:8px}
+.rw{display:flex;gap:8px;flex-wrap:wrap}
+.fm textarea{min-height:110px;font-size:12px}
+.dlg{max-height:86vh;overflow:auto}
+@media(max-width:900px){.ghtop{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.s8,.s4,.p,.col{grid-column:span 6}.hero,.iss,.gh{grid-column:span 12}}
 @media(max-width:700px){
  .grid{grid-template-columns:minmax(0,1fr);gap:12px;padding-bottom:110px}
- .p,.s8,.s4,.hero,.iss{grid-column:1/-1}
+ .p,.s8,.s4,.hero,.iss,.gh,.col{grid-column:1/-1}
+ .sites li{grid-template-columns:14px minmax(0,1fr) 60px auto 32px}
+ .sites svg{width:60px}
  .p{padding:16px}
  .kb,.link,.brand small{display:none}
  .dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;gap:8px;padding:10px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
@@ -187,6 +255,7 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
   <small><span>dashboard</span> · <span id="node">node ----</span></small>
  </div>
  <div class="link" id="link"><i></i> feeds verbinden…</div>
+ <button class="kb" id="setbtn" type="button"><kbd>,</kbd>instellingen</button>
  <button class="kb" id="kbtn" type="button"><kbd>Ctrl K</kbd>commando</button>
 </header>
 <div class="tick" aria-label="Koersen"><div class="tk" id="tick"><span>koersen laden…</span></div></div>
@@ -199,6 +268,7 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
    <dl class="kv" id="tkv"></dl>
   </div>
   <div class="prog" id="prog"></div>
+  <div class="zones" id="zones"></div>
   <div class="fig" id="trf"><div class="lg"><b>frametime</b> laatste 3 s · lager is sneller</div><canvas id="tr"></canvas></div>
  </section>
 
@@ -207,7 +277,8 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
   <div class="now"><pre class="art" id="wxart"></pre><div><div class="temp" id="wxt">--°</div><div class="cond" id="wxc">laden…</div></div></div>
   <dl class="kv" id="wxkv" style="margin-top:12px"></dl>
   <div class="fig"><div class="lg"><b>24 uur</b> temperatuur · kans op regen</div><svg id="wxg"></svg></div>
-  <form id="wxf"><input id="wxq" placeholder="Andere stad, bv. Utrecht" autocomplete="off" aria-label="Stad"><button class="btn pri">Zoek</button></form>
+  <ul class="days" id="wxd"></ul>
+  <form id="wxf" class="inl"><input id="wxq" placeholder="Andere stad, bv. Utrecht" autocomplete="off" aria-label="Stad"><button class="btn pri">Zoek</button></form>
   <div class="sample" id="wxs" hidden>Voorbeelddata: live ophalen lukt hier niet.</div>
  </section>
 
@@ -223,10 +294,30 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
   <dl class="kv" id="isskv"></dl>
  </section>
 
+ <section class="p gh s8" id="p-gh" tabindex="0" aria-label="GitHub">
+  <h2>GitHub <i>// git activity</i><span class="r" id="ghsrc"></span></h2>
+  <div class="ghtop">
+   <div class="heatw"><div class="heat" id="ghheat"></div><small>minder <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> meer · 13 weken</small></div>
+   <dl class="kv" id="ghkv"></dl>
+   <div><p class="sub">Recent gepusht</p><ul class="repos" id="ghrepo"></ul></div>
+  </div>
+  <ul class="ev" id="ghev"></ul>
+  <form id="ghf" class="inl"><input id="ghq" placeholder="GitHub-gebruikersnaam" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="GitHub-gebruikersnaam"><button class="btn pri">Koppel</button></form>
+  <div class="sample" id="ghs" hidden></div>
+ </section>
+
+ <section class="p s4" id="p-up" tabindex="0" aria-label="Uptime-monitor">
+  <h2>Uptime <i>// ping -c ∞</i><span class="r" id="upsrc"></span></h2>
+  <ul class="sites" id="sites"></ul>
+  <form id="upf" class="inl"><input id="upq" placeholder="https://jouwsite.nl" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" aria-label="Website"><button class="btn pri">Voeg toe</button></form>
+  <div class="sample" id="ups" hidden>Gesimuleerd: pings naar andere sites worden hier geblokkeerd.</div>
+ </section>
+
  <section class="p" id="p-todo" tabindex="0" aria-label="Taken">
   <h2>Taken <i>// git log --oneline</i><span class="r" id="tcount"></span></h2>
   <form id="tf" style="display:flex;gap:8px;margin-bottom:10px"><input id="tin" placeholder='commit -m "nieuwe taak"' autocomplete="off" aria-label="Nieuwe taak"><button class="btn pri">Commit</button></form>
   <ul class="log" id="tlog"></ul>
+  <div class="tstat" id="tstat"></div>
  </section>
 
  <section class="p" id="p-tool" tabindex="0" aria-label="Dev-toolbox">
@@ -242,13 +333,19 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
   <div class="sample" id="hns" hidden>Voorbeelddata: live ophalen lukt hier niet.</div>
  </section>
 
- <section class="p pomo s4" id="p-pomo" tabindex="0" aria-label="Focus-timer">
+ <div class="col s4">
+ <section class="p pomo" id="p-pomo" tabindex="0" aria-label="Focus-timer">
   <h2>Focus <i>// pomodoro.exe</i><span class="r" id="pdone"></span></h2>
   <div class="tmr"><div class="mode" id="pmode"></div>
   <div class="clk" id="pclk">25:00</div>
   <div class="blocks" id="pblk"></div></div>
   <div class="ctl"><button class="btn pri" id="pgo" type="button">Start</button><button class="btn" id="prs" type="button">Reset</button><button class="btn" id="psk" type="button">Overslaan</button></div>
  </section>
+ <section class="p" id="p-snake" tabindex="0" aria-label="Snake">
+  <h2>Snake <i>// snake.bin</i><span class="r" id="snhud">score 0 · hi 0</span></h2>
+  <div class="snb" id="snb"><canvas id="sn"></canvas><div class="snov" id="snov"><b>snake<span class="cur"></span></b><small>tik, Enter of s om te starten</small><small>pijltjes / wasd / swipe · spatie = pauze</small></div></div>
+ </section>
+ </div>
 </main>
 
 <nav class="dock" aria-label="Snelmenu"><button class="pri" id="dk1" type="button">&gt;_ menu</button><button id="dk2" type="button">? help</button><button id="dk3" type="button">focus</button></nav>
@@ -267,10 +364,22 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
   <dt><kbd>t</kbd></dt><dd>Nieuwe taak typen</dd>
   <dt><kbd>p</kbd></dt><dd>Focus-timer start / pauze</dd>
   <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Weergave: automatisch, licht, donker</dd>
+  <dt><kbd>s</kbd></dt><dd>Snake starten · pijltjes of wasd sturen, spatie pauzeert</dd>
+  <dt><kbd>,</kbd></dt><dd>Instellingen, back-up en import</dd>
   <dt><kbd>?</kbd></dt><dd>Deze hulp</dd>
   <dt><kbd>Esc</kbd></dt><dd>Sluiten</dd>
   <dt><kbd>↑↑↓↓←→←→ba</kbd></dt><dd>Probeer maar</dd>
  </dl>
+</div></div>
+<div class="ov" id="set" role="dialog" aria-label="Instellingen"><div class="dlg">
+ <h2 class="dh">Instellingen</h2>
+ <div class="fm">
+  <label for="sc">Stad voor weer en ISS</label><div class="rw"><input id="sc" autocomplete="off"><button class="btn" id="scb" type="button">Opslaan</button></div>
+  <label for="sg">GitHub-gebruikersnaam</label><div class="rw"><input id="sg" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="sgb" type="button">Koppel</button></div>
+  <label for="sm">Weergave</label><select id="sm"><option value="auto">Automatisch (volgt je apparaat)</option><option value="licht">Licht</option><option value="donker">Donker</option></select>
+  <label for="sx">Back-up van alles (taken, sites, instellingen) als JSON</label><textarea id="sx" spellcheck="false"></textarea>
+  <div class="rw"><button class="btn" id="sxc" type="button">Kopieer back-up</button><button class="btn" id="sxi" type="button">Importeer uit veld</button><button class="btn" id="sxr" type="button">Alles wissen</button></div>
+ </div>
 </div></div>
 <div id="toast" aria-live="polite"></div>
 
@@ -283,7 +392,7 @@ const LS={get(k,d){try{const v=localStorage.getItem('nw.'+k);return v?JSON.parse
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const nf=(n,d=0)=>Number(n).toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d});
-const live={koers:null,weer:null,iss:null,hn:null};
+const live={koers:null,weer:null,iss:null,hn:null,github:null};
 function setLink(){const v=Object.values(live).filter(x=>x!==null),n=v.filter(Boolean).length;$('#link').innerHTML=`<i class="${n?'on':''}"></i>${n}/${Object.keys(live).length} feeds live`}
 async function getJSON(u,ms=7000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 function toast(m){const d=document.createElement('div');d.textContent=m;$('#toast').append(d);setTimeout(()=>d.remove(),3800)}
@@ -319,6 +428,7 @@ runBoot();
 function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const w=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-w);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
 function bar(lbl,val,pct){return `<div class="bar"><div><span>${lbl}</span><b>${val}</b></div><div class="track"><i style="width:${Math.max(0,Math.min(100,pct)).toFixed(2)}%"></i></div></div>`}
 function dur(s){s=Math.max(0,Math.floor(s));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?`${d}d ${h}u ${pad(m)}m`:`${h}u ${pad(m)}m ${pad(s%60)}s`}
+const ZONES=[['San Francisco','America/Los_Angeles'],['New York','America/New_York'],['Londen','Europe/London'],['Tokio','Asia/Tokyo']].map(([n,z])=>{try{return[n,new Intl.DateTimeFormat('nl-NL',{timeZone:z,hour:'2-digit',minute:'2-digit'}),new Intl.DateTimeFormat('nl-NL',{timeZone:z,weekday:'short'})]}catch(e){return null}}).filter(Boolean);
 function clock(){
  const d=new Date(),ep=Math.floor(d/1000);
  $('#hms').innerHTML=`${pad(d.getHours())}:${pad(d.getMinutes())}<span>:${pad(d.getSeconds())}</span><i class="cur"></i>`;
@@ -328,6 +438,7 @@ function clock(){
  $('#tkv').innerHTML=[['UTC',`${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}Z`],['Unix',nf(ep).replace(/\./g,' ')],['Hex','0x'+ep.toString(16).toUpperCase()],['Binair',(ep>>>0).toString(2).slice(-16)+'…'],['Week',`${isoWeek(d)} · dag ${doy}`],['Epoch '+nice/1e8+'e8','over '+dur(nice-ep)]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
  const sod=d.getHours()*3600+d.getMinutes()*60+d.getSeconds();
  $('#prog').innerHTML=bar('Dag',nf(sod/864,1)+'%',sod/864)+bar(d.getFullYear(),nf((d-y0)/(y1-y0)*100,2)+'%',(d-y0)/(y1-y0)*100)+bar('Week',nf(((d.getDay()+6)%7*86400+sod)/6048,1)+'%',((d.getDay()+6)%7*86400+sod)/6048);
+$('#zones').innerHTML=ZONES.map(([n,f,w])=>`<div><small>${n}</small><b>${f.format(d)}</b><small>${w.format(d)}</small></div>`).join('');
  document.title=pomo.run?`${fmt(pomo.left)} · Netwurker`:'Netwurker Dashboard';
 }
 
@@ -373,9 +484,9 @@ const WMO=[[0,'Helder','sun'],[1,'Overwegend helder','sun'],[2,'Half bewolkt','p
 const ART={sun:"  \\   /  \n   .-.   \n― (   ) ―\n   `-’   \n  /   \\  ",part:"  \\  /   \n_ /\"\".-. \n  \\_(   ).\n  /(___(__)\n         ",cloud:"         \n   .--.  \n.-(    ).\n(___.__)_)\n         ",fog:"         \n_ - _ - _\n _ - _ - \n_ - _ - _\n         ",rain:"   .-.   \n  (   ). \n (___(__)\n  ‚ʻ‚ʻ‚ʻ  \n  ‚ʻ‚ʻ‚ʻ ",snow:"   .-.   \n  (   ). \n (___(__)\n  *  *  *\n *  *  * ",storm:"   .-.   \n  (   ). \n (___(__)\n  ‚ϟ‚ʻϟ  \n  ʻ‚ϟ‚ʻ "};
 const DIRS=['N','NO','O','ZO','Z','ZW','W','NW'];
 let city=LS.get('city',{name:'Amsterdam',lat:52.37,lon:4.89}),wx=null;
-function wxSample(){const h=new Date().getHours();return{current:{temperature_2m:6.4,apparent_temperature:3.1,relative_humidity_2m:87,weather_code:3,wind_speed_10m:22,wind_direction_10m:225},hourly:{time:[...Array(24)].map((_,i)=>i),temperature_2m:[...Array(24)].map((_,i)=>+(6+2.2*Math.sin(((h+i)%24-9)/24*2*Math.PI)).toFixed(1)),precipitation_probability:[...Array(24)].map((_,i)=>Math.round(Math.max(0,40*Math.sin(i/4)+20)))}}}
+function wxSample(){const h=new Date().getHours();return{current:{temperature_2m:6.4,apparent_temperature:3.1,relative_humidity_2m:87,weather_code:3,wind_speed_10m:22,wind_direction_10m:225},hourly:{time:[...Array(24)].map((_,i)=>i),temperature_2m:[...Array(24)].map((_,i)=>+(6+2.2*Math.sin(((h+i)%24-9)/24*2*Math.PI)).toFixed(1)),precipitation_probability:[...Array(24)].map((_,i)=>Math.round(Math.max(0,40*Math.sin(i/4)+20)))},daily:{time:[0,1,2,3].map(i=>{const d=new Date(Date.now()+i*864e5);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}),weather_code:[3,61,2,80],temperature_2m_max:[8,7,9,6],temperature_2m_min:[3,4,2,1],precipitation_sum:[.2,4.1,0,2.6]}}}
 async function weather(){
- try{wx=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation_probability&forecast_hours=24&timezone=auto`);live.weer=true}
+ try{wx=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=4&forecast_hours=24&timezone=auto`);live.weer=true}
  catch(e){wx=wxSample();live.weer=false}
  setLink();renderWx();
 }
@@ -383,6 +494,7 @@ function renderWx(){
  if(!wx)return;const c=wx.current,w=WMO.find(x=>x[0]===c.weather_code)||[0,'Onbekend','cloud'];
  $('#wxart').textContent=ART[w[2]];$('#wxt').innerHTML=`${nf(c.temperature_2m,1)}<small>°C</small>`;$('#wxc').textContent=`${w[1]} · ${city.name}`;
  $('#wxkv').innerHTML=[['Voelt als',nf(c.apparent_temperature,1)+' °C'],['Wind',`${Math.round(c.wind_speed_10m)} km/u ${DIRS[Math.round(c.wind_direction_10m/45)%8]}`],['Vochtigheid',c.relative_humidity_2m+'%']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+const dl=wx.daily;if(dl)$('#wxd').innerHTML=dl.time.slice(1,4).map((t,j)=>{const i=j+1,w2=WMO.find(x=>x[0]===dl.weather_code[i])||[0,'Onbekend'];return`<li><b>${new Date(t+'T12:00').toLocaleDateString('nl-NL',{weekday:'short'})}</b><span>${w2[1]}</span><em>${nf(dl.precipitation_sum[i],1)} mm</em><strong>${Math.round(dl.temperature_2m_min[i])}° / ${Math.round(dl.temperature_2m_max[i])}°</strong></li>`}).join('');
  $('#wxsrc').textContent=live.weer?'open-meteo':'sim';$('#wxs').hidden=live.weer;drawWx();
 }
 function drawWx(){
@@ -400,7 +512,7 @@ function drawWx(){
 const wxRO=new ResizeObserver(drawWx);wxRO.observe($('#wxg'));redraws.push(drawWx);
 async function setCity(q){
  try{const r=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&language=nl&name='+encodeURIComponent(q));const g=r.results?.[0];if(!g){toast(`404: "${q}" niet gevonden`);return}
-  city={name:g.name,lat:g.latitude,lon:g.longitude};LS.set('city',city);toast(`locatie → ${g.name}, ${g.country_code||''}`);weather();drawMap()}
+  city={name:g.name,lat:g.latitude,lon:g.longitude};LS.set('city',city);passC.t=0;toast(`locatie → ${g.name}, ${g.country_code||''}`);weather();drawMap()}
  catch(e){toast('geocoder onbereikbaar: alleen live beschikbaar')}
 }
 $('#wxf').addEventListener('submit',e=>{e.preventDefault();const q=$('#wxq').value.trim();if(q){setCity(q);$('#wxq').value=''}});
@@ -418,12 +530,21 @@ function issOrbit(){
  const r=Math.max(-1,Math.min(1,Math.sin(iss.lat*D)/Math.sin(INC))),ua=Math.asin(r),u0=iss.asc?ua:Math.PI-ua;
  return orbit(u0,iss.lon-Math.atan2(Math.cos(INC)*Math.sin(u0),Math.cos(u0))/D);
 }
+let passC={t:0,v:''},passNow=false,issReady=false;
+function nextPass(){
+ if(!issReady)return'berekenen…';
+ if(Date.now()-passC.t<30000)return passC.v;
+ const f=issOrbit();let v='niet binnen 24 uur',now=false;
+ for(let dt=0;dt<86400;dt+=30){const [la,lo]=f(dt);if(hav(city.lat,city.lon,la,lo)<1500){if(dt<60){v='nu boven je';now=true}else{const d=new Date(Date.now()+dt*1000);v='≈ '+pad(d.getHours())+':'+pad(d.getMinutes())}break}}
+ if(now&&!passNow)toast(`ISS vliegt nu binnen 1.500 km van ${city.name}`);passNow=now;
+ passC={t:Date.now(),v};return v;
+}
 function hav(a,b,c,d){const x=Math.sin((c-a)*D/2)**2+Math.cos(a*D)*Math.cos(c*D)*Math.sin((d-b)*D/2)**2;return 12742*Math.asin(Math.sqrt(x))}
 let issFail=0;
 async function issPoll(){
  try{const r=await getJSON('https://api.wheretheiss.at/v1/satellites/25544',5000);iss={lat:r.latitude,lon:r.longitude,alt:r.altitude,vel:r.velocity,asc:iss.model?true:r.latitude>=iss.lat,t:Date.now(),model:false};live.iss=true;issFail=0}
  catch(e){issFail++;live.iss=false;if(iss.model||issFail>2){iss.model=true;iss.alt=418;iss.vel=27580;const [la,lo]=issOrbit()(0);iss.lat=la;iss.lon=lo}}
- setLink();drawMap();setTimeout(issPoll,live.iss?5000:60000);
+ issReady=true;passC.t=0;setLink();drawMap();setTimeout(issPoll,live.iss?5000:60000);
 }
 const mapc=$('#map');
 function drawMap(){
@@ -444,7 +565,8 @@ function drawMap(){
  x.fillStyle=css('--ink');x.textAlign=ix>W-80?'right':'left';x.fillText('ISS',ix+(ix>W-80?-12:12),iy+(iy<20?16:-10));
  const dist=hav(city.lat,city.lon,iss.lat,iss.lon);
  $('#isssrc').textContent=iss.model?'model · benadering':'live · wheretheiss.at';
- $('#isskv').innerHTML=[['Breedte',nf(iss.lat,2)+'°'],['Lengte',nf(iss.lon,2)+'°'],['Hoogte',nf(iss.alt,0)+' km'],['Snelheid',nf(iss.vel,0)+' km/u'],['Afstand tot '+esc(city.name),nf(dist,0)+' km'],['Omloop','92,7 min']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+ const np=nextPass();
+ $('#isskv').innerHTML=[['Breedte',nf(iss.lat,2)+'°'],['Lengte',nf(iss.lon,2)+'°'],['Hoogte',nf(iss.alt,0)+' km'],['Snelheid',nf(iss.vel,0)+' km/u'],['Afstand tot '+esc(city.name),nf(dist,0)+' km'],['Volgende passage',np]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
 }
 const mapRO=new ResizeObserver(drawMap);mapRO.observe(mapc);redraws.push(drawMap);
 setInterval(()=>{if(iss.model){const [la,lo]=issOrbit()(0);iss.lat=la;iss.lon=lo}drawMap()},RM?5000:100);
@@ -479,16 +601,22 @@ const hash=()=>[...crypto.getRandomValues(new Uint8Array(4))].map(b=>b.toString(
 let todos=LS.get('todos',null);
 if(!todos){const n=Date.now();todos=[{h:hash(),m:'feat: dashboard live zetten op GitHub Pages',d:false,t:n-36e5},{h:hash(),m:'chore: eigen stad instellen in de weer-widget',d:false,t:n-72e5},{h:hash(),m:'docs: sneltoetsen leren (druk op ?)',d:false,t:n-9e6},{h:hash(),m:'fix: koffiezetapparaat herstarten',d:true,t:n-864e5}]}
 const ago=t=>{const s=(Date.now()-t)/1000;return s<60?'nu':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'u':Math.floor(s/86400)+'d'};
+const dk=ts=>{const d=new Date(ts);return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+let tstats=LS.get('stats',null);if(!tstats){tstats={};tstats[dk(Date.now()-864e5)]=1}
+function stat(n){const k=dk(Date.now());tstats[k]=Math.max(0,(tstats[k]||0)+n);LS.set('stats',tstats)}
+function renderStats(){const days=[...Array(14)].map((_,i)=>{const ts=Date.now()-(13-i)*864e5;return[tstats[dk(ts)]||0,new Date(ts).toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})]}),mx=Math.max(1,...days.map(d=>d[0])),tot=days.reduce((a,d)=>a+d[0],0);
+ $('#tstat').innerHTML=`<div><span>Gemerged, laatste 14 dagen</span><b>${tot}</b></div><div class="spk">${days.map(([n,l],i)=>`<i class="${i===13?'t':''}" style="height:${Math.max(4,n/mx*100)}%" title="${l}: ${n}"></i>`).join('')}</div>`}
 function renderTodos(){
  LS.set('todos',todos);const open=todos.filter(t=>!t.d).length;
  $('#tcount').textContent=`${open} open · ${todos.length-open} merged`;
+renderStats();
  $('#tlog').innerHTML=todos.length?todos.map((t,i)=>`<li class="${t.d?'done':''}" data-i="${i}"><button class="dot" type="button" aria-label="${t.d?'Heropen':'Afvinken'}"></button><code>${t.h}</code><span>${esc(t.m)}</span><time>${ago(t.t)}</time><button class="x" type="button" aria-label="Verwijder">×</button></li>`).join(''):'<li class="empty">working tree clean · niets te doen</li>';
 }
 function addTodo(m){m=m.replace(/^commit\s+-m\s+/i,'').replace(/^["']|["']$/g,'').trim();if(!m)return;const h=hash();todos.unshift({h,m,d:false,t:Date.now()});renderTodos();toast(`[main ${h}] ${m}`)}
 $('#tf').addEventListener('submit',e=>{e.preventDefault();addTodo($('#tin').value);$('#tin').value=''});
 $('#tlog').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li)return;const i=+li.dataset.i;
  if(e.target.closest('.x')){const [r]=todos.splice(i,1);renderTodos();toast(`git revert ${r.h}`)}
- else if(e.target.closest('.dot')){todos[i].d=!todos[i].d;renderTodos();if(todos[i].d)toast(`merged ${todos[i].h} → main`)}});
+ else if(e.target.closest('.dot')){todos[i].d=!todos[i].d;stat(todos[i].d?1:-1);renderTodos();if(todos[i].d)toast(`merged ${todos[i].h} → main`)}});
 
 /* ---------- toolbox ---------- */
 const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'='))));
@@ -542,8 +670,114 @@ setInterval(()=>{if(!pomo.run)return;pomo.left=Math.max(0,Math.round((pomo.end-D
 $('#pgo').addEventListener('click',()=>pomoCmd('toggle'));$('#prs').addEventListener('click',()=>pomoCmd('reset'));$('#psk').addEventListener('click',()=>pomoCmd('skip'));
 $('#dk3').addEventListener('click',()=>pomoCmd('toggle'));
 
+/* ---------- GitHub ---------- */
+let ghUser=LS.get('gh',''),ghT;
+function ghSample(){
+ let sd=7;const r=()=>(sd=sd*16807%2147483647)/2147483647,now=Date.now(),R=['dashboard','dotfiles','homelab','scripts','netwurker-site'],M=['feat: ISS-passage voorspellen','fix: typo in README','chore: dependencies bijgewerkt','refactor: klokmodule opgeschoond','feat: uptime-monitor','docs: sneltoetsen beschreven'],ev=[];
+ for(let d=0;d<91;d++){const we=new Date(now-d*864e5).getDay()%6===0,n=r()<(we?.25:.62)?Math.ceil(r()*5):0;for(let k=0;k<n;k++)ev.push({type:'PushEvent',repo:{name:'jij/'+R[Math.floor(r()*R.length)]},payload:{size:Math.ceil(r()*4),commits:[{message:M[Math.floor(r()*M.length)]}]},created_at:new Date(now-d*864e5-r()*3e7).toISOString()})}
+ ev.sort((a,b)=>b.created_at.localeCompare(a.created_at));
+ ev.splice(1,0,{type:'PullRequestEvent',repo:{name:'jij/dashboard'},payload:{action:'opened',number:12,pull_request:{title:'Snake en uptime-monitor toevoegen'}},created_at:ev[1]?.created_at});
+ ev.splice(3,0,{type:'WatchEvent',repo:{name:'sqlite/sqlite'},payload:{},created_at:ev[3]?.created_at});
+ const repos=R.map((n,i)=>({name:n,html_url:'https://github.com',stargazers_count:[4,12,2,0,1][i],language:['HTML','Shell','Python','Shell','CSS'][i],pushed_at:new Date(now-i*9e7).toISOString()}));
+ return{ev,repos};
+}
+async function gh(){
+ let ev,repos,ok=false,why='';
+ if(ghUser){try{const u=encodeURIComponent(ghUser);[ev,repos]=await Promise.all([getJSON(`https://api.github.com/users/${u}/events/public?per_page=100`),getJSON(`https://api.github.com/users/${u}/repos?sort=pushed&per_page=5`)]);ok=Array.isArray(ev)}catch(e){why=e.message==='404'?`Gebruiker "${ghUser}" niet gevonden. Voorbeelddata.`:'Voorbeelddata: live ophalen lukt hier niet.'}}
+ else why='Voorbeelddata: koppel je GitHub-account hieronder.';
+ if(!ok){const S=ghSample();ev=S.ev;repos=S.repos}
+ live.github=ghUser?ok:null;setLink();
+ $('#ghsrc').textContent=ok?'live · '+ghUser:'sim';$('#ghs').hidden=ok;$('#ghs').textContent=why;
+ const cnt={};let commits=0;
+ ev.forEach(e=>{const k=dk(Date.parse(e.created_at)),n=e.type==='PushEvent'?(e.payload?.size??e.payload?.commits?.length??1)||1:1;cnt[k]=(cnt[k]||0)+n;if(e.type==='PushEvent')commits+=n});
+ const t=new Date();t.setHours(12,0,0,0);const start=new Date(t);start.setDate(t.getDate()-((t.getDay()+6)%7)-12*7);
+ let cells='';for(let i=0;i<91;i++){const d=new Date(start);d.setDate(start.getDate()+i);const c=cnt[dk(d)]||0,fut=d>t,lv=c===0?0:c<3?1:c<6?2:c<10?3:4;cells+=`<i class="${fut?'x':'l'+lv}${dk(d)===dk(t)?' t':''}" title="${d.toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}: ${c}"></i>`}
+ $('#ghheat').innerHTML=cells;
+ let streak=0;for(let i=0;i<91;i++){const d=new Date(t);d.setDate(t.getDate()-i);if(cnt[dk(d)])streak++;else if(i>0)break}
+ const wd=[0,0,0,0,0,0,0];Object.entries(cnt).forEach(([k,n])=>{const [y,m,dd]=k.split('-');wd[new Date(y,m-1,dd).getDay()]+=n});
+ const rc={};ev.forEach(e=>{const n=e.repo?.name;if(n)rc[n]=(rc[n]||0)+1});const top=Object.entries(rc).sort((a,b)=>b[1]-a[1])[0];
+ $('#ghkv').innerHTML=[['Events',nf(ev.length)],['Commits',nf(commits)],['Actieve dagen',Object.keys(cnt).length],['Streak',streak+(streak===1?' dag':' dagen')],['Drukste dag',['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'][wd.indexOf(Math.max(...wd))]],['Top repo',top?top[0].split('/').pop():'-']].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');
+ $('#ghrepo').innerHTML=(Array.isArray(repos)?repos:[]).slice(0,5).map(r=>`<li><a href="${esc(r.html_url)}" target="_blank" rel="noopener">${esc(r.name)}</a><small>${r.language?esc(r.language)+' · ':''}★${nf(r.stargazers_count||0)} · ${ago(Date.parse(r.pushed_at))}</small></li>`).join('')||'<li><small>geen publieke repos</small></li>';
+ const desc=e=>{const p=e.payload||{},r=e.repo?.name||'';switch(e.type){
+  case'PushEvent':{const n=(p.size??p.commits?.length??1)||1;return[`push → ${r}`,p.commits?.[0]?.message?.split('\n')[0]||`${n} commit${n===1?'':'s'} naar ${(p.ref||'').replace('refs/heads/','')||'main'}`]}
+  case'PullRequestEvent':return[`PR ${p.action||''} · ${r}#${p.number||''}`,p.pull_request?.title||''];
+  case'IssuesEvent':return[`issue ${p.action||''} · ${r}`,p.issue?.title||''];
+  case'IssueCommentEvent':return[`reactie · ${r}`,p.issue?.title||''];
+  case'CreateEvent':return[`nieuwe ${p.ref_type||''} · ${r}`,p.ref||p.description||''];
+  case'WatchEvent':return[`★ ster · ${r}`,''];
+  case'ForkEvent':return[`fork · ${r}`,''];
+  case'ReleaseEvent':return[`release · ${r}`,p.release?.tag_name||''];
+  default:return[`${(e.type||'').replace('Event','').toLowerCase()} · ${r}`,'']}};
+ $('#ghev').innerHTML=ev.slice(0,6).map(e=>{const [a,b]=desc(e);return`<li><b>${esc(a)}</b><time>${ago(Date.parse(e.created_at))}</time>${b?`<span>${esc(b)}</span>`:''}</li>`}).join('');
+ clearTimeout(ghT);ghT=setTimeout(gh,ok?900000:1800000);
+}
+function ghSet(u){u=u.trim().replace(/^@/,'').replace(/^https?:\/\/github\.com\//,'').split('/')[0];if(u&&!/^[a-z\d](?:[a-z\d-]{0,38})$/i.test(u)){toast('ongeldige GitHub-naam');return}ghUser=u;LS.set('gh',u);toast(u?'github → '+u:'github ontkoppeld');gh()}
+$('#ghf').addEventListener('submit',e=>{e.preventDefault();ghSet($('#ghq').value);$('#ghq').value=''});
+
+/* ---------- uptime ---------- */
+let sites=LS.get('sites',['https://netwurker.nl','https://github.com','https://www.cloudflare.com','https://nos.nl']),upT,cspBlocked=false;const pings={};
+document.addEventListener('securitypolicyviolation',e=>{if(/connect/.test(e.effectiveDirective||e.violatedDirective||''))cspBlocked=true});
+async function pingOne(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000),t0=performance.now();try{await fetch(u+(u.includes('?')?'&':'?')+'nw='+Date.now(),{mode:'no-cors',cache:'no-store',signal:c.signal});return Math.round(performance.now()-t0)}catch(e){return null}finally{clearTimeout(t)}}
+async function uptime(){
+ const res=await Promise.all(sites.map(pingOne));await new Promise(r=>setTimeout(r,60));
+ sites.forEach((u,i)=>{const p=pings[u]||(pings[u]={h:[],n:0,up:0});let ms=res[i];if(cspBlocked){let h=0;for(const ch of u)h=(h*31+ch.charCodeAt(0))%997;ms=Math.round(14+h%70+Math.random()*22)}p.h.push(ms);if(p.h.length>30)p.h.shift();p.n++;if(ms!==null)p.up++});
+ renderUp();clearTimeout(upT);upT=setTimeout(uptime,30000);
+}
+function renderUp(){
+ const sim=cspBlocked;$('#ups').hidden=!sim;
+ const ups=sites.filter(u=>{const h=pings[u]?.h;return h&&h[h.length-1]!==null}).length,known=sites.filter(u=>pings[u]).length;
+ $('#upsrc').textContent=sim?'sim':known?`${ups}/${sites.length} up`:'pingen…';
+ $('#sites').innerHTML=sites.map((u,i)=>{const p=pings[u],h=p?.h||[],last=h.length?h[h.length-1]:undefined,v=h.filter(x=>x!==null),mx=Math.max(50,...v);let host=u;try{host=new URL(u).hostname.replace(/^www\./,'')}catch(e){}
+  const pts=h.map((x,j)=>`${(j/(29))*76},${x===null?26:24-x/mx*22}`).join(' ');
+  return`<li><i class="led ${last===undefined?'wt':last===null?'dn':''}"></i><div><a href="${esc(u)}" target="_blank" rel="noopener">${esc(host)}</a><small>${p?nf(p.up/p.n*100,p.up===p.n?0:1)+'% uptime':'wachten…'}</small></div><svg viewBox="0 0 76 26" preserveAspectRatio="none" aria-hidden="true">${h.length>1?`<polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`:''}</svg><span class="ms">${last===undefined?'…':last===null?'DOWN':last+' ms'}</span><button class="x" type="button" data-i="${i}" aria-label="Verwijder ${esc(host)}">×</button></li>`}).join('')||'<li class="empty">nog geen sites · voeg er hieronder een toe</li>';
+}
+function addSite(u){u=u.trim();if(!/^https?:\/\//i.test(u))u='https://'+u;try{const x=new URL(u);u=x.origin+(x.pathname==='/'?'':x.pathname)}catch(e){toast('ongeldige URL');return}if(sites.includes(u)){toast('staat er al in');return}if(sites.length>=10){toast('maximaal 10 sites');return}sites.push(u);LS.set('sites',sites);toast('monitor → '+u);uptime()}
+$('#upf').addEventListener('submit',e=>{e.preventDefault();addSite($('#upq').value);$('#upq').value=''});
+$('#sites').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;const [u]=sites.splice(+b.dataset.i,1);delete pings[u];LS.set('sites',sites);renderUp()});
+
+/* ---------- snake ---------- */
+const snc=$('#sn'),SN=18;let sn=null,snHi=LS.get('snhi',0),snTimer=null;
+const SNDEMO={b:[[11,7],[10,7],[9,7],[8,7],[8,8],[8,9],[8,10],[7,10],[6,10],[5,10]],f:[14,7]};
+function snHud(){$('#snhud').textContent=`score ${sn?sn.score:0} · hi ${snHi}${sn?.paused&&!sn.over?' · pauze':''}`}
+function snFood(){do{sn.f=[Math.floor(Math.random()*SN),Math.floor(Math.random()*SN)]}while(sn.b.some(([x,y])=>x===sn.f[0]&&y===sn.f[1]))}
+function snNew(){sn={b:[[6,9],[5,9],[4,9]],d:[1,0],q:[],score:0,speed:130,paused:false,over:false};snFood();$('#snov').hidden=true;clearInterval(snTimer);snTimer=setInterval(snStep,sn.speed);snDraw();snHud()}
+function snDir(dx,dy){if(!sn||sn.over)return;const l=sn.q.length?sn.q[sn.q.length-1]:sn.d;if((dx===-l[0]&&dy===-l[1])||(dx===l[0]&&dy===l[1]))return;if(sn.q.length<3)sn.q.push([dx,dy])}
+function snStep(){
+ if(!sn||sn.paused||sn.over)return;if(sn.q.length)sn.d=sn.q.shift();
+ const h=[sn.b[0][0]+sn.d[0],sn.b[0][1]+sn.d[1]],eat=h[0]===sn.f[0]&&h[1]===sn.f[1];
+ if(h[0]<0||h[1]<0||h[0]>=SN||h[1]>=SN||sn.b.some(([x,y],i)=>(eat||i<sn.b.length-1)&&x===h[0]&&y===h[1])){snOver();return}
+ sn.b.unshift(h);if(eat){sn.score++;snFood();if(sn.speed>65){sn.speed-=5;clearInterval(snTimer);snTimer=setInterval(snStep,sn.speed)}}else sn.b.pop();
+ snDraw();snHud();
+}
+function snOver(){sn.over=true;clearInterval(snTimer);const rec=sn.score>snHi;if(rec){snHi=sn.score;LS.set('snhi',snHi)}snDraw();snHud();
+ const o=$('#snov');o.innerHTML=`<b>game over<span class="cur"></span></b><small>score ${sn.score}${rec?' · nieuw record!':''}</small><small>tik of Enter voor nog een potje</small>`;o.hidden=false;if(rec&&sn.score>0)toast(`nieuw snake-record: ${sn.score}`)}
+function snDraw(){
+ const [x,W,H]=fit(snc);if(!W)return;const c=W/SN,st=sn||SNDEMO,bg=css('--bg'),ac=css('--accent');
+ x.clearRect(0,0,W,H);x.fillStyle=bg;x.globalAlpha=.12;for(let i=1;i<SN;i++)for(let j=1;j<SN;j++)x.fillRect(i*c-1,j*c-1,2,2);x.globalAlpha=1;
+ st.b.forEach(([a,b],i)=>{x.fillStyle=i===0?ac:bg;x.globalAlpha=i===0?1:Math.max(.45,1-i/(st.b.length*1.4));const g=Math.max(1,c*.08);x.beginPath();x.roundRect?x.roundRect(a*c+g,b*c+g,c-2*g,c-2*g,c*.22):x.rect(a*c+g,b*c+g,c-2*g,c-2*g);x.fill()});x.globalAlpha=1;
+ if(st.f){x.fillStyle=ac;x.fillRect(st.f[0]*c+c*.15,st.f[1]*c+c*.55,c*.7,c*.3)}
+}
+const snRO=new ResizeObserver(snDraw);snRO.observe(snc);redraws.push(snDraw);
+$('#snov').addEventListener('click',snNew);
+{let tx=0,ty=0,tt=0;const b=$('#snb');
+ b.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+ b.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))<24){if(sn&&!sn.over&&Date.now()-tt<300&&e.target===snc){sn.paused=!sn.paused;snHud()}return}
+  if(sn&&!sn.over){sn.paused=false;Math.abs(dx)>Math.abs(dy)?snDir(Math.sign(dx),0):snDir(0,Math.sign(dy))}},{passive:true});}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&sn&&!sn.over){sn.paused=true;snHud()}});
+
+/* ---------- settings ---------- */
+function exportJSON(){const o={};try{for(const k of Object.keys(localStorage))if(k.startsWith('nw.'))o[k.slice(3)]=JSON.parse(localStorage.getItem(k))}catch(e){}return JSON.stringify({netwurker:1,datum:new Date().toLocaleString('nl-NL'),data:o},null,1)}
+function openSet(){closeAll();$('#set').classList.add('open');$('#sc').value=city.name;$('#sg').value=ghUser;$('#sm').value=LS.get('mode','auto');$('#sx').value=exportJSON();$('#sxr').textContent='Alles wissen';$('#sc').focus()}
+$('#setbtn').addEventListener('click',openSet);
+$('#scb').addEventListener('click',()=>{const v=$('#sc').value.trim();if(v&&v!==city.name)setCity(v)});
+$('#sgb').addEventListener('click',()=>ghSet($('#sg').value));
+$('#sm').addEventListener('change',e=>{skin(e.target.value);toast('weergave → '+e.target.value)});
+$('#sxc').addEventListener('click',()=>copy($('#sx').value));
+$('#sxi').addEventListener('click',()=>{try{const j=JSON.parse($('#sx').value),d=j.data||j;if(typeof d!=='object'||Array.isArray(d))throw 0;let n=0;for(const [k,v] of Object.entries(d)){if(/^[a-z]+$/i.test(k)){localStorage.setItem('nw.'+k,JSON.stringify(v));n++}}toast(`${n} onderdelen geïmporteerd · herladen…`);setTimeout(()=>location.reload(),700)}catch(e){toast('import mislukt: geen geldige back-up')}});
+$('#sxr').addEventListener('click',e=>{const b=e.target;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Zeker? Klik nogmaals';setTimeout(()=>{b.dataset.armed='';b.textContent='Alles wissen'},4000);return}try{Object.keys(localStorage).filter(k=>k.startsWith('nw.')).forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('nw.boot')}catch(e){}toast('alles gewist · herladen…');setTimeout(()=>location.reload(),700)});
+
 /* ---------- command palette ---------- */
-const CMDS=[['help','Toon alle sneltoetsen'],['theme auto','Volg licht/donker van je apparaat'],['theme licht','Altijd licht: papier en inkt'],['theme donker','Altijd donker'],['weather ','Weer voor een andere stad, bv. weather Rotterdam'],['todo ','Nieuwe taak committen'],['clear done','Afgeronde taken opruimen'],['pomo start','Focus-timer starten'],['pomo pauze','Focus-timer pauzeren'],['pomo reset','Focus-timer resetten'],['uuid','UUID genereren en kopiëren'],['tool jwt','Toolbox: JWT decoderen'],['tool sha','Toolbox: hashes'],['glitch','Glitch-modus aan/uit'],['fullscreen','Volledig scherm'],['reboot','Boot-sequence opnieuw'],['sudo ','Probeer het maar']];
+const CMDS=[['help','Toon alle sneltoetsen'],['theme auto','Volg licht/donker van je apparaat'],['theme licht','Altijd licht: papier en inkt'],['theme donker','Altijd donker'],['weather ','Weer voor een andere stad, bv. weather Rotterdam'],['todo ','Nieuwe taak committen'],['clear done','Afgeronde taken opruimen'],['pomo start','Focus-timer starten'],['pomo pauze','Focus-timer pauzeren'],['pomo reset','Focus-timer resetten'],['uuid','UUID genereren en kopiëren'],['tool jwt','Toolbox: JWT decoderen'],['tool sha','Toolbox: hashes'],['glitch','Glitch-modus aan/uit'],['fullscreen','Volledig scherm'],['reboot','Boot-sequence opnieuw'],['sudo ','Probeer het maar'],['github ','GitHub-account koppelen, bv. github torvalds'],['site ','Website toevoegen aan de uptime-monitor'],['snake','Een potje Snake'],['settings','Instellingen, back-up en import'],['export','Back-up als JSON naar klembord']];
 let sel=0;
 function listCmds(){const q=$('#pin').value.trim().toLowerCase(),f=CMDS.filter(([c,d])=>!q||c.includes(q.split(' ')[0])||d.toLowerCase().includes(q));sel=Math.min(sel,Math.max(0,f.length-1));
  $('#plist').innerHTML=f.map(([c,d],i)=>`<li class="${i===sel?'sel':''}" data-c="${esc(c)}"><code>${esc(c.trim())}</code><span>${esc(d)}</span></li>`).join('')||'<li><span>Enter voert het commando uit</span></li>'}
@@ -564,6 +798,11 @@ function run(raw){
   case'glitch':document.body.classList.toggle('glitch');break;
   case'fullscreen':document.documentElement.requestFullscreen?.().catch(()=>toast('volledig scherm geweigerd'));break;
   case'reboot':runBoot(true);break;
+  case'github':ghSet(a);break;
+  case'site':a?addSite(a):toast('gebruik: site <url>');break;
+  case'snake':$('#p-snake').focus({preventScroll:true});$('#p-snake').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});snNew();break;
+  case'settings':case'instellingen':case'import':openSet();break;
+  case'export':copy(exportJSON());break;
   case'sudo':toast(`${nodeId} is niet in het sudoers-bestand. Dit incident wordt gerapporteerd.`);break;
   case'rm':toast('rm: toegang geweigerd. Netjes geprobeerd.');break;
   case'whoami':toast('netwurker@'+nodeId);break;
@@ -586,8 +825,13 @@ const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight',
 addEventListener('keydown',e=>{
  kon=e.key===KON[kon]?kon+1:(e.key===KON[0]?1:0);if(kon===KON.length){kon=0;document.body.classList.toggle('glitch');toast('cheat geactiveerd · saai werk overgeslagen')}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPal();return}
- if(e.key==='Escape'){closeAll();document.activeElement?.blur?.();return}
+ if(e.key==='Escape'){if(sn&&!sn.over){sn.paused=true;snHud()}closeAll();document.activeElement?.blur?.();return}
  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+ if($$('.ov.open').length)return;
+ {const sf=document.activeElement===$('#p-snake'),M={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]},m=M[e.key],act=sn&&!sn.over;
+  if(act&&m&&(!sn.paused||sf)){e.preventDefault();sn.paused=false;snDir(...m);snHud();return}
+  if(act&&e.key===' '&&(sf||!sn.paused)){e.preventDefault();sn.paused=!sn.paused;snHud();return}
+  if(sf&&!act&&(e.key==='Enter'||e.key===' ')){e.preventDefault();snNew();return}}
  const ps=$$('main .p'),i=ps.indexOf(document.activeElement);
  const go=p=>{p.focus({preventScroll:true});p.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})};
  switch(e.key){
@@ -599,6 +843,8 @@ addEventListener('keydown',e=>{
   case'g':if(Date.now()-lastG<500)scrollTo({top:0,behavior:RM?'auto':'smooth'});lastG=Date.now();break;
   case't':e.preventDefault();$('#tin').focus();break;
   case'p':pomoCmd('toggle');break;
+  case's':$('#p-snake').focus({preventScroll:true});$('#p-snake').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});if(sn&&!sn.over){sn.paused=false;snHud()}else snNew();break;
+  case',':openSet();break;
   case'1':case'2':case'3':skin(SKINS[+e.key-1]);toast('weergave → '+SKINS[+e.key-1]);break;
  }
 });
@@ -607,7 +853,7 @@ addEventListener('online',()=>{toast('verbinding hersteld');sys()});addEventList
 /* ---------- start ---------- */
 clock();setInterval(clock,250);sys();setInterval(sys,1000);
 renderTodos();setInterval(renderTodos,60000);pickTool(tool);renderPomo();
-setLink();weather();setInterval(weather,900000);issPoll();ticker();hn();
+setLink();weather();setInterval(weather,900000);issPoll();ticker();hn();gh();uptime();renderUp();snDraw();snHud();
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>

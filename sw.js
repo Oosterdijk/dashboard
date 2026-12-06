@@ -1,5 +1,5 @@
 // Netwurker service worker: app shell offline, live data always from the network.
-const CACHE = 'netwurker-v2';
+const CACHE = 'netwurker-v3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', e => {
