@@ -1,13 +1,13 @@
 {
   "name": "Netwurker Dashboard",
   "short_name": "Netwurker",
-  "description": "Persoonlijk cyberpunk-dashboard: klok, weer, ISS, taken, toolbox, Hacker News en focus-timer.",
+  "description": "Persoonlijk dashboard in Netwurker-stijl: klok, weer, ISS, taken, toolbox, Hacker News en focus-timer.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#07060d",
-  "theme_color": "#07060d",
+  "background_color": "#0F1412",
+  "theme_color": "#0F1412",
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]

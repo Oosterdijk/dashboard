@@ -1,6 +1,6 @@
 # Netwurker Dashboard
 
-Persoonlijk dashboard in cyberpunk-/netrunner-stijl voor telefoon en desktop. Eén `index.html`, geen build-stap, geen framework.
+Persoonlijk dashboard in de huisstijl van netwurker.nl (papier, inkt en één oranje cursor) voor telefoon en desktop. Volgt automatisch licht/donker van je apparaat. Eén `index.html`, geen build-stap, geen framework.
 
 ## Modules
 
@@ -21,9 +21,9 @@ Valt een feed weg (offline, geblokkeerd), dan toont het paneel duidelijk gemarke
 
 ## Bediening
 
-- `Ctrl K` of `/`: commando-palet (`help`, `theme ice`, `weather Utrecht`, `todo boodschappen`, `pomo start`, `uuid`, `tool jwt`, `glitch`, `reboot`, `sudo …`)
+- `Ctrl K` of `/`: commando-palet (`help`, `theme donker`, `weather Utrecht`, `todo boodschappen`, `pomo start`, `uuid`, `tool jwt`, `glitch`, `reboot`, `sudo …`)
 - `j` / `k`: volgend / vorig paneel, `gg` / `G`: boven / onder
-- `t`: nieuwe taak, `p`: focus-timer, `1` `2` `3`: skins, `?`: hulp
+- `t`: nieuwe taak, `p`: focus-timer, `1` `2` `3`: weergave auto/licht/donker, `?`: hulp
 - Op de telefoon: dock onderin met `>_`, `?` en de timer
 - Easter egg: de Konami-code
 
