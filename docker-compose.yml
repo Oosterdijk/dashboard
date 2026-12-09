@@ -1,0 +1,28 @@
+# Voor Coolify: kies "Docker Compose" als buildpack en vul de variabelen in onder Environment Variables.
+services:
+  dashboard:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080"
+    volumes:
+      - netwurker-data:/data
+    environment:
+      DASH_TOKEN: ${DASH_TOKEN:?zet DASH_TOKEN}
+      PVE_URL: ${PVE_URL:-}
+      PVE_TOKEN: ${PVE_TOKEN:-}
+      PVE_INSECURE: ${PVE_INSECURE:-1}
+      PBS_URL: ${PBS_URL:-}
+      PBS_TOKEN: ${PBS_TOKEN:-}
+      PBS_DATASTORE: ${PBS_DATASTORE:-}
+      PBS_INSECURE: ${PBS_INSECURE:-1}
+      BACKUP_MAX_AGE_H: ${BACKUP_MAX_AGE_H:-26}
+      COOLIFY_URL: ${COOLIFY_URL:-}
+      COOLIFY_TOKEN: ${COOLIFY_TOKEN:-}
+      NTFY_URL: ${NTFY_URL:-}
+      NTFY_TOKEN: ${NTFY_TOKEN:-}
+      ALLOW_POWER: ${ALLOW_POWER:-0}
+      MONITOR_INTERVAL_S: ${MONITOR_INTERVAL_S:-60}
+      MONITOR_SITES: ${MONITOR_SITES:-}
+volumes:
+  netwurker-data:

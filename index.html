@@ -198,7 +198,7 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
 .ev time{font:13px var(--mono);color:var(--dim);grid-row:1;grid-column:2}
 .sites{list-style:none;margin:0;padding:0}
 .sites li{display:grid;grid-template-columns:14px minmax(0,1fr) 76px auto 32px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
-.led{width:.8rem;height:.8rem;border-radius:50%;background:var(--ink)}
+.led{display:inline-block;flex:none;width:.8rem;height:.8rem;border-radius:50%;background:var(--ink)}
 .led.dn{background:var(--accent);box-shadow:0 0 .6rem var(--accent);animation:blink .9s steps(2) infinite}
 .led.wt{background:#5B6460}
 .sites a{display:block;font:700 14px var(--mono);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -262,11 +262,40 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
 .out .add{color:var(--bg);font-weight:700}.out .del{color:var(--accent)}
 .out .qr{background:#fff;padding:10px;border-radius:.5rem;width:min(260px,100%);margin:4px 0}
 .out .qr svg{display:block;width:100%;height:auto}
+.nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
+.node{border:1px dashed var(--line);border-radius:.65rem;padding:10px 12px;display:grid;gap:8px}
+.node header{display:flex;align-items:center;gap:8px;font:700 15px var(--mono)}
+.node header small{margin-left:auto;font:400 13px var(--mono);color:var(--dim)}
+.scroll{overflow-x:auto}
+.gt{width:100%;border-collapse:collapse;font-size:15px}
+.gt th{text-align:left;font:400 13px var(--mono);color:var(--dim);padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.gt td{padding:7px 8px;border-bottom:1px dashed var(--line);white-space:nowrap}
+.gt td.n{font-family:var(--mono);text-align:right}
+.gt th.n{text-align:right}
+.gt td.nm{white-space:normal;font-weight:600;overflow-wrap:anywhere}
+.gt td.nm small{display:block;font:400 13px var(--mono);color:var(--dim)}
+.gt .btn{min-height:34px;padding:3px 10px;font-size:13px;border-width:1.5px}
+.gt tr.off td{color:var(--dim)}
+.alerts{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.alerts li{border-left:4px solid var(--accent);border-radius:0 .55rem .55rem 0;background:color-mix(in srgb,var(--accent) 14%,transparent);padding:7px 12px;font:14px var(--mono);overflow-wrap:anywhere}
+.alerts li.ok{border-left-color:var(--line);background:var(--soft);color:var(--dim)}
+.alerts li::before{content:"> ";color:var(--accent)}
+.bk,.apps{list-style:none;margin:10px 0 0;padding:0}
+.bk li,.apps li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.bk li:last-child,.apps li:last-child{border-bottom:0}
+.bk b,.apps b{display:block;font:700 14px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk small,.apps small{display:block;color:var(--dim);font:13px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk .age{font:700 14px var(--mono);white-space:nowrap}
+.bk li.stale .age{color:var(--accent)}
+.apps .btn{min-height:34px;padding:3px 10px;font-size:13px;border-width:1.5px}
+.apps a{color:inherit;text-decoration:none}
+.led.run{background:var(--accent);animation:blink 1.1s steps(1) infinite}
+.fm .note{font-size:13px;color:var(--dim);margin:0}
 @media(max-width:900px){.ghtop{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:1100px){.s8,.s4,.p,.col{grid-column:span 6}.hero,.iss,.gh{grid-column:span 12}}
+@media(max-width:1100px){.s8,.s4,.p,.col{grid-column:span 6}.hero,.iss,.gh,.pve{grid-column:span 12}}
 @media(max-width:700px){
  .grid{grid-template-columns:minmax(0,1fr);gap:12px;padding-bottom:110px}
- .p,.s8,.s4,.hero,.iss,.gh,.col{grid-column:1/-1}
+ .p,.s8,.s4,.hero,.iss,.gh,.col,.pve{grid-column:1/-1}
  .sites li{grid-template-columns:14px minmax(0,1fr) 60px auto 32px}
  .sites svg{width:60px}
  .p{padding:16px}
@@ -279,6 +308,8 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
  .p h2 i{display:none}
  .log li{grid-template-columns:32px minmax(0,1fr) auto 36px}
  .log code{display:none}
+ .gt .hm{display:none}
+ .gt{font-size:14px}
  .ngrid{grid-template-columns:minmax(0,1fr)}
  .ngrid .nprev{display:none}
  .ngrid.pv .nprev{display:block}
@@ -336,6 +367,28 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
   <div class="fig"><canvas id="map"></canvas></div>
   <dl class="kv" id="isskv"></dl>
  </section>
+
+ <section class="p pve s8" id="p-pve" tabindex="0" aria-label="Proxmox">
+  <h2>Proxmox <i>// pvesh get /cluster/resources</i><span class="r" id="pvesrc"></span></h2>
+  <ul class="alerts" id="alerts"></ul>
+  <div class="nodes" id="pvenodes"></div>
+  <div class="scroll"><table class="gt" id="pveg"></table></div>
+  <div class="sample" id="pves" hidden></div>
+ </section>
+
+ <div class="col s4">
+ <section class="p" id="p-pbs" tabindex="0" aria-label="Back-ups">
+  <h2>Back-ups <i>// proxmox-backup</i><span class="r" id="pbssrc"></span></h2>
+  <div class="meters" id="pbsu" style="margin-top:0"></div>
+  <ul class="bk" id="pbsl"></ul>
+  <div class="sample" id="pbss" hidden></div>
+ </section>
+ <section class="p" id="p-cool" tabindex="0" aria-label="Coolify">
+  <h2>Coolify <i>// deploys</i><span class="r" id="coolsrc"></span></h2>
+  <ul class="apps" id="cooll"></ul>
+  <div class="sample" id="cools" hidden></div>
+ </section>
+ </div>
 
  <section class="p gh s8" id="p-gh" tabindex="0" aria-label="GitHub">
   <h2>GitHub <i>// git activity</i><span class="r" id="ghsrc"></span></h2>
@@ -433,6 +486,9 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
   <label for="sc">Stad voor weer en ISS</label><div class="rw"><input id="sc" autocomplete="off"><button class="btn" id="scb" type="button">Opslaan</button></div>
   <label for="sg">GitHub-gebruikersnaam</label><div class="rw"><input id="sg" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="sgb" type="button">Koppel</button></div>
   <label for="sm">Weergave</label><select id="sm"><option value="auto">Automatisch (volgt je apparaat)</option><option value="licht">Licht</option><option value="donker">Donker</option></select>
+  <label for="sau">Homelab-API: adres (leeg = dezelfde server als dit dashboard)</label><div class="rw"><input id="sau" placeholder="https://dash.jouwdomein.nl" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></div>
+  <label for="sat">Homelab-API: token (DASH_TOKEN)</label><div class="rw"><input id="sat" type="password" autocomplete="off"><button class="btn pri" id="sab" type="button">Verbind</button><button class="btn" id="san" type="button">Testmelding</button></div>
+  <p class="note" id="sas">Niet verbonden.</p>
   <label for="sx">Back-up van alles (taken, sites, instellingen) als JSON</label><textarea id="sx" spellcheck="false"></textarea>
   <div class="rw"><button class="btn" id="sxc" type="button">Kopieer back-up</button><button class="btn" id="sxi" type="button">Importeer uit veld</button><button class="btn" id="sxr" type="button">Alles wissen</button></div>
  </div>
@@ -448,7 +504,7 @@ const LS={get(k,d){try{const v=localStorage.getItem('nw.'+k);return v?JSON.parse
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const nf=(n,d=0)=>Number(n).toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d});
-const live={koers:null,weer:null,iss:null,hn:null,github:null};
+const live={koers:null,weer:null,iss:null,hn:null,github:null,homelab:null};
 function setLink(){const v=Object.values(live).filter(x=>x!==null),n=v.filter(Boolean).length;$('#link').innerHTML=`<i class="${n?'on':''}"></i>${n}/${Object.keys(live).length} feeds live`}
 async function getJSON(u,ms=7000,h){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal,headers:h});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 function toast(m){const d=document.createElement('div');d.textContent=m;$('#toast').append(d);setTimeout(()=>d.remove(),3800)}
@@ -824,6 +880,70 @@ function addSite(u){u=u.trim();if(!/^https?:\/\//i.test(u))u='https://'+u;try{co
 $('#upf').addEventListener('submit',e=>{e.preventDefault();addSite($('#upq').value);$('#upq').value=''});
 $('#sites').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;const [u]=sites.splice(+b.dataset.i,1);delete pings[u];LS.set('sites',sites);renderUp()});
 
+/* ---------- homelab API ---------- */
+let api=LS.get('api',{url:'',token:''}),apiInfo=null,apiErr='';
+const apiBase=()=>(api.url||location.origin).replace(/\/$/,'');
+async function apiFetch(path,opt={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(apiBase()+path,{...opt,signal:c.signal,headers:{Authorization:'Bearer '+api.token,...(opt.body?{'Content-Type':'application/json'}:{})}});let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw Object.assign(Error(j?.error||('HTTP '+r.status)),{status:r.status});return j}catch(e){if(e.name==='AbortError')throw Error('API reageert niet');throw e}finally{clearTimeout(t)}}
+const GB=b=>b>=1099511627776?nf(b/1099511627776,1)+' TB':nf(b/1073741824,b>=1e10?0:1)+' GB';
+const upt=s=>{s=Math.floor(s||0);const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?`${d}d ${h}u`:h?`${h}u ${m}m`:s?`${m}m`:'–'};
+const hoursAgo=h=>h===null?'nooit':h<1?Math.round(h*60)+' min':h<48?Math.round(h)+' u':Math.round(h/24)+' d';
+const PVE_S={nodes:[{node:'pve',status:'online',cpu:.23,maxcpu:8,mem:21.4e9,maxmem:34.3e9,disk:61e9,maxdisk:236e9,uptime:1213200}],guests:[{vmid:100,name:'coolify',type:'qemu',node:'pve',status:'running',cpu:.18,maxcpu:4,mem:6.1e9,maxmem:8.6e9,uptime:1209600},{vmid:101,name:'home-assistant',type:'qemu',node:'pve',status:'running',cpu:.04,maxcpu:2,mem:2.9e9,maxmem:4.3e9,uptime:1209500},{vmid:102,name:'pbs',type:'qemu',node:'pve',status:'running',cpu:.02,maxcpu:2,mem:1.6e9,maxmem:4.3e9,uptime:1209400},{vmid:200,name:'pihole',type:'lxc',node:'pve',status:'running',cpu:.01,maxcpu:1,mem:.21e9,maxmem:.54e9,uptime:1209300},{vmid:201,name:'jellyfin',type:'lxc',node:'pve',status:'running',cpu:.07,maxcpu:4,mem:1.2e9,maxmem:4.3e9,uptime:86400},{vmid:202,name:'wurkbench-lab',type:'lxc',node:'pve',status:'stopped',cpu:0,maxcpu:2,mem:0,maxmem:2.1e9,uptime:0}]};
+const PBS_S={maxAgeH:26,usage:[{store:'backups',total:1.8e12,used:.74e12,avail:1.06e12}],groups:[{type:'ct',id:'202',comment:'wurkbench-lab',count:6,ageH:52,stale:true},{type:'vm',id:'100',comment:'coolify',count:14,ageH:4.2},{type:'vm',id:'101',comment:'home-assistant',count:14,ageH:4.1},{type:'ct',id:'200',comment:'pihole',count:14,ageH:4.0},{type:'ct',id:'201',comment:'jellyfin',count:14,ageH:4.0}]};
+const COOL_S={apps:[{uuid:'s1',name:'netwurker-site',fqdn:'https://netwurker.nl',status:'running:healthy',branch:'main',deploying:false},{uuid:'s2',name:'wurkbench',fqdn:'https://wurkbench.lan',status:'running:healthy',branch:'main',deploying:true},{uuid:'s3',name:'netwurker-dashboard',fqdn:'https://dash.lan',status:'running:healthy',branch:'main',deploying:false},{uuid:'s4',name:'gringas-staging',fqdn:'https://staging.lan',status:'exited:unhealthy',branch:'develop',deploying:false}]};
+const dbl=(b,label,fn)=>{if(b.dataset.armed!=='1'){b.dataset.armed='1';const t=b.textContent;b.textContent=label;setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent=t}},3000);return}b.dataset.armed='';b.disabled=true;fn()};
+function renderPve(d,isLive,why){
+ $('#pvesrc').textContent=isLive?`live · ${d.guests.filter(g=>g.status==='running').length}/${d.guests.length} draaien`:'sim';$('#pves').hidden=isLive;$('#pves').textContent=why;
+ $('#pvenodes').innerHTML=d.nodes.map(n=>`<div class="node"><header><i class="led ${n.status==='online'?'':'dn'}"></i>${esc(n.node)}<small>up ${upt(n.uptime)}</small></header>${bar('CPU · '+n.maxcpu+' cores',nf(n.cpu*100,0)+'%',n.cpu*100)}${bar('RAM',GB(n.mem)+' / '+GB(n.maxmem),n.mem/n.maxmem*100)}${bar('Opslag',GB(n.disk)+' / '+GB(n.maxdisk),n.disk/n.maxdisk*100)}</div>`).join('');
+ const pw=isLive&&apiInfo?.features?.power;
+ $('#pveg').innerHTML=`<thead><tr><th></th><th>ID</th><th>Naam</th><th class="hm">Type</th><th class="n">CPU</th><th class="n">RAM</th><th class="n hm">Uptime</th>${pw?'<th></th>':''}</tr></thead><tbody>${d.guests.map(g=>{const on=g.status==='running';return`<tr class="${on?'':'off'}"><td><i class="led ${on?'':g.status==='stopped'?'wt':'dn'}" title="${esc(g.status)}"></i></td><td class="mono">${g.vmid}</td><td class="nm">${esc(g.name)}${g.status!=='running'&&g.status!=='stopped'?`<small>${esc(g.status)}</small>`:''}</td><td class="hm mono">${g.type==='qemu'?'VM':'CT'}</td><td class="n">${on?nf(g.cpu*100,0)+'%':'–'}</td><td class="n">${on?GB(g.mem):'–'}</td><td class="n hm">${upt(g.uptime)}</td>${pw?`<td><button class="btn" type="button" data-pw="${esc(g.node)}/${g.type}/${g.vmid}/${on?'shutdown':'start'}">${on?'Afsluiten':'Start'}</button></td>`:''}</tr>`}).join('')}</tbody>`;
+}
+function renderPbs(d,isLive,why){
+ const st=d.groups.filter(g=>g.stale).length;$('#pbssrc').textContent=isLive?(st?`${st} te oud`:'alles vers'):'sim';$('#pbss').hidden=isLive;$('#pbss').textContent=why;
+ $('#pbsu').innerHTML=d.usage.map(u=>bar('Datastore '+esc(u.store),GB(u.used)+' / '+GB(u.total),u.used/u.total*100)).join('');
+ $('#pbsl').innerHTML=d.groups.slice(0,12).map(g=>`<li class="${g.stale?'stale':''}"><i class="led ${g.stale?'dn':''}"></i><div><b>${esc(g.type)}/${esc(g.id)}${g.comment?' · '+esc(g.comment):''}</b><small>${nf(g.count)} snapshots</small></div><span class="age">${hoursAgo(g.ageH)}</span></li>`).join('')||'<li class="empty">nog geen back-ups</li>';
+}
+function renderCool(d,isLive,why){
+ const ok=d.apps.filter(a=>/^running/.test(a.status)).length;$('#coolsrc').textContent=isLive?`${ok}/${d.apps.length} up`:'sim';$('#cools').hidden=isLive;$('#cools').textContent=why;
+ $('#cooll').innerHTML=d.apps.map(a=>{const up=/^running/.test(a.status),host=String(a.fqdn||'').replace(/^https?:\/\//,'');return`<li><i class="led ${a.deploying?'run':up?'':'dn'}"></i><div><b>${a.fqdn?`<a href="${esc(a.fqdn)}" target="_blank" rel="noopener">${esc(a.name)}</a>`:esc(a.name)}</b><small>${a.deploying?'deploy bezig…':esc(a.status.replace(':',' · '))}${a.branch?' · '+esc(a.branch):''}${host?' · '+esc(host):''}</small></div>${isLive?`<button class="btn" type="button" data-dep="${esc(a.uuid)}" ${a.deploying?'disabled':''}>Deploy</button>`:''}</li>`}).join('')||'<li class="empty">geen apps</li>';
+}
+function renderAlerts(){const a=apiInfo?.alerts||[],bad=a.filter(x=>!x.ok);$('#alerts').innerHTML=!apiInfo?'':bad.length?bad.map(x=>`<li>${esc(x.key)} · ${esc(x.msg)} · sinds ${new Date(x.since).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}</li>`).join(''):`<li class="ok">alles groen · ${a.length} checks · elke ${apiInfo.monitor?.interval||60} s${apiInfo.features?.ntfy?' · ntfy aan':''}</li>`}
+let hlT={};
+function sched(k,fn,ms){clearTimeout(hlT[k]);hlT[k]=setTimeout(fn,ms)}
+async function hlLoad(which){
+ const f=apiInfo?.features||{},why=apiInfo?'':api.token?`Voorbeelddata: API onbereikbaar (${apiErr}).`:'Voorbeelddata: koppel je homelab-API bij instellingen (toets ,).';
+ const one=async(k,on,path,render,sample,ms,name)=>{if(which&&which!==k)return;if(!apiInfo||!on){render(sample,false,apiInfo&&!on?`Voorbeelddata: ${name} is niet ingesteld op de API.`:why);return}try{render(await apiFetch(path),true,'')}catch(e){render(sample,false,`Voorbeelddata: ${e.message}.`)}sched(k,()=>hlLoad(k),ms)};
+ await Promise.all([one('pve',f.proxmox,'/api/proxmox',renderPve,PVE_S,15000,'Proxmox'),one('pbs',f.pbs,'/api/pbs',renderPbs,PBS_S,120000,'PBS'),one('cool',f.coolify,'/api/coolify',renderCool,COOL_S,30000,'Coolify')]);
+ if(!which)renderAlerts();
+}
+async function apiConnect(quiet){
+ apiInfo=null;apiErr='';
+ if(api.token){try{apiInfo=await apiFetch('/api/status')}catch(e){apiErr=e.status===401?'token klopt niet':e.message;if(!quiet)toast('homelab-API: '+apiErr)}}
+ live.homelab=api.token?!!apiInfo:null;setLink();
+ const f=apiInfo?.features;$('#sas').textContent=apiInfo?`Verbonden met ${apiBase()} · API ${apiInfo.version} · ${['proxmox','pbs','coolify','ntfy','power','sync'].filter(k=>f[k]).join(', ')||'geen koppelingen'}`:api.token?`Niet verbonden: ${apiErr}`:'Niet verbonden.';
+ await hlLoad();if(apiInfo){sched('status',()=>apiConnect(true),60000);syncPull()}
+}
+$('#p-pve').addEventListener('click',e=>{const b=e.target.closest('[data-pw]');if(!b)return;const [node,type,vmid,act]=b.dataset.pw.split('/');dbl(b,act==='start'?'Zeker? Start':'Zeker? Afsluiten',async()=>{try{await apiFetch(`/api/proxmox/${node}/${type}/${vmid}/${act}`,{method:'POST'});toast(`${act==='start'?'start':'afsluiten'} ${type}/${vmid} verstuurd`);setTimeout(()=>hlLoad('pve'),3000)}catch(e){toast('mislukt: '+e.message);b.disabled=false}})});
+$('#p-cool').addEventListener('click',e=>{const b=e.target.closest('[data-dep]');if(!b)return;dbl(b,'Zeker?',async()=>{try{await apiFetch(`/api/coolify/${b.dataset.dep}/deploy`,{method:'POST'});toast('deploy gestart');setTimeout(()=>hlLoad('cool'),2000)}catch(e){toast('deploy mislukt: '+e.message);b.disabled=false}})});
+$('#sab').addEventListener('click',async()=>{api={url:$('#sau').value.trim(),token:$('#sat').value.trim()};LS.set('api',api);$('#sas').textContent='verbinden…';await apiConnect();if(apiInfo)toast('homelab-API verbonden')});
+$('#san').addEventListener('click',async()=>{try{await apiFetch('/api/notify/test',{method:'POST'});toast('testmelding verstuurd naar ntfy')}catch(e){toast('melding mislukt: '+e.message)}});
+
+/* ---------- sync between devices (via homelab API) ---------- */
+const SYNC_KEYS=['todos','stats','notes','note','sites','city','gh','mode','snhi','tool','net'];
+let syncTimer,lastPush='';
+const syncData=()=>{const o={};for(const k of SYNC_KEYS){const v=LS.get(k,undefined);if(v!==undefined)o[k]=v}return o};
+async function syncPush(force){if(!apiInfo?.features?.sync)return;const data=syncData(),js=JSON.stringify(data);if(js===lastPush&&!force)return;const t=Date.now();try{await apiFetch('/api/sync',{method:'PUT',body:JSON.stringify({t,data,force:!!force})});lastPush=js;LS.set('syncT',t)}catch(e){if(e.status===409){toast('nieuwere data op een ander apparaat · bijwerken…');syncPull(true)}}}
+async function syncPull(forceApply){
+ if(!apiInfo?.features?.sync)return;let r;try{r=await apiFetch('/api/sync')}catch(e){return}
+ const mine=LS.get('syncT',0);
+ if(r.t>mine||(forceApply&&r.t>=mine)){let done='';try{done=sessionStorage.getItem('nw.syncApplied')}catch(e){}if(String(r.t)===done){LS.set('syncT',r.t);return}
+  for(const k of SYNC_KEYS)if(k in r.data)try{localStorage.setItem('nw.'+k,JSON.stringify(r.data[k]))}catch(e){}
+  try{localStorage.setItem('nw.syncT',JSON.stringify(r.t));sessionStorage.setItem('nw.syncApplied',String(r.t))}catch(e){}
+  toast('gesynchroniseerd met je andere apparaten · herladen…');setTimeout(()=>location.reload(),800)}
+ else if(r.t===0||mine>r.t){lastPush='';syncPush(true)}
+ else lastPush=JSON.stringify(syncData());
+}
+{const _set=LS.set;LS.set=(k,v)=>{_set(k,v);if(SYNC_KEYS.includes(k)&&apiInfo){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncPush(),2500)}}}
+
 /* ---------- notes ---------- */
 let notes=LS.get('notes',null),noteId=LS.get('note','');
 if(!notes)notes=[{id:'n1',body:'# Homelab\n\nVoorbeeldnotitie: pas aan of verwijder.\n\n- [x] Proxmox geüpdatet\n- [ ] PBS-retentie nalopen\n- [ ] mini-API op Coolify zetten\n\n```\nssh root@pve.lan\n```\n\n> Tip: **vet**, *schuin*, `code` en [links](https://netwurker.nl) werken ook.',t:Date.now()}];
@@ -911,18 +1031,18 @@ $('#snov').addEventListener('click',snNew);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&sn&&!sn.over){sn.paused=true;snHud()}});
 
 /* ---------- settings ---------- */
-function exportJSON(){const o={};try{for(const k of Object.keys(localStorage))if(k.startsWith('nw.'))o[k.slice(3)]=JSON.parse(localStorage.getItem(k))}catch(e){}return JSON.stringify({netwurker:1,datum:new Date().toLocaleString('nl-NL'),data:o},null,1)}
-function openSet(){closeAll();$('#set').classList.add('open');$('#sc').value=city.name;$('#sg').value=ghUser;$('#sm').value=LS.get('mode','auto');$('#sx').value=exportJSON();$('#sxr').textContent='Alles wissen';$('#sc').focus()}
+function exportJSON(){const o={};try{for(const k of Object.keys(localStorage))if(k.startsWith('nw.')&&k!=='nw.api')o[k.slice(3)]=JSON.parse(localStorage.getItem(k))}catch(e){}return JSON.stringify({netwurker:1,datum:new Date().toLocaleString('nl-NL'),data:o},null,1)}
+function openSet(){closeAll();$('#set').classList.add('open');$('#sc').value=city.name;$('#sg').value=ghUser;$('#sm').value=LS.get('mode','auto');$('#sau').value=api.url;$('#sat').value=api.token;$('#sx').value=exportJSON();$('#sxr').textContent='Alles wissen';$('#sc').focus()}
 $('#setbtn').addEventListener('click',openSet);
 $('#scb').addEventListener('click',()=>{const v=$('#sc').value.trim();if(v&&v!==city.name)setCity(v)});
 $('#sgb').addEventListener('click',()=>ghSet($('#sg').value));
 $('#sm').addEventListener('change',e=>{skin(e.target.value);toast('weergave → '+e.target.value)});
 $('#sxc').addEventListener('click',()=>copy($('#sx').value));
-$('#sxi').addEventListener('click',()=>{try{const j=JSON.parse($('#sx').value),d=j.data||j;if(typeof d!=='object'||Array.isArray(d))throw 0;let n=0;for(const [k,v] of Object.entries(d)){if(/^[a-z]+$/i.test(k)){localStorage.setItem('nw.'+k,JSON.stringify(v));n++}}toast(`${n} onderdelen geïmporteerd · herladen…`);setTimeout(()=>location.reload(),700)}catch(e){toast('import mislukt: geen geldige back-up')}});
+$('#sxi').addEventListener('click',()=>{try{const j=JSON.parse($('#sx').value),d=j.data||j;if(typeof d!=='object'||Array.isArray(d))throw 0;let n=0;for(const [k,v] of Object.entries(d)){if(/^[a-z]+$/i.test(k)&&k!=='api'){localStorage.setItem('nw.'+k,JSON.stringify(v));n++}}toast(`${n} onderdelen geïmporteerd · herladen…`);setTimeout(()=>location.reload(),700)}catch(e){toast('import mislukt: geen geldige back-up')}});
 $('#sxr').addEventListener('click',e=>{const b=e.target;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Zeker? Klik nogmaals';setTimeout(()=>{b.dataset.armed='';b.textContent='Alles wissen'},4000);return}try{Object.keys(localStorage).filter(k=>k.startsWith('nw.')).forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('nw.boot')}catch(e){}toast('alles gewist · herladen…');setTimeout(()=>location.reload(),700)});
 
 /* ---------- command palette ---------- */
-const CMDS=[['help','Toon alle sneltoetsen'],['theme auto','Volg licht/donker van je apparaat'],['theme licht','Altijd licht: papier en inkt'],['theme donker','Altijd donker'],['weather ','Weer voor een andere stad, bv. weather Rotterdam'],['todo ','Nieuwe taak committen'],['clear done','Afgeronde taken opruimen'],['pomo start','Focus-timer starten'],['pomo pauze','Focus-timer pauzeren'],['pomo reset','Focus-timer resetten'],['uuid','UUID genereren en kopiëren'],['tool jwt','Toolbox: JWT decoderen'],['tool sha','Toolbox: hashes'],['glitch','Glitch-modus aan/uit'],['fullscreen','Volledig scherm'],['reboot','Boot-sequence opnieuw'],['sudo ','Probeer het maar'],['github ','GitHub-account koppelen, bv. github torvalds'],['site ','Website toevoegen aan de uptime-monitor'],['snake','Een potje Snake'],['settings','Instellingen, back-up en import'],['export','Back-up als JSON naar klembord'],['dig ','DNS opvragen, bv. dig netwurker.nl MX'],['whois ','Domeininfo via RDAP'],['ipcalc ','Subnet berekenen, bv. ipcalc 10.0.0.0/22'],['myip','Je publieke IP-adres'],['note','Nieuwe notitie'],['tool cron','Toolbox: cron uitleggen'],['tool regex','Toolbox: regex testen'],['tool pw','Toolbox: wachtwoord genereren'],['tool qr','Toolbox: QR-code maken']];
+const CMDS=[['help','Toon alle sneltoetsen'],['theme auto','Volg licht/donker van je apparaat'],['theme licht','Altijd licht: papier en inkt'],['theme donker','Altijd donker'],['weather ','Weer voor een andere stad, bv. weather Rotterdam'],['todo ','Nieuwe taak committen'],['clear done','Afgeronde taken opruimen'],['pomo start','Focus-timer starten'],['pomo pauze','Focus-timer pauzeren'],['pomo reset','Focus-timer resetten'],['uuid','UUID genereren en kopiëren'],['tool jwt','Toolbox: JWT decoderen'],['tool sha','Toolbox: hashes'],['glitch','Glitch-modus aan/uit'],['fullscreen','Volledig scherm'],['reboot','Boot-sequence opnieuw'],['sudo ','Probeer het maar'],['github ','GitHub-account koppelen, bv. github torvalds'],['site ','Website toevoegen aan de uptime-monitor'],['snake','Een potje Snake'],['settings','Instellingen, back-up en import'],['export','Back-up als JSON naar klembord'],['dig ','DNS opvragen, bv. dig netwurker.nl MX'],['whois ','Domeininfo via RDAP'],['ipcalc ','Subnet berekenen, bv. ipcalc 10.0.0.0/22'],['myip','Je publieke IP-adres'],['note','Nieuwe notitie'],['homelab','Homelab-API verbinden (instellingen)'],['sync','Nu synchroniseren met je andere apparaten'],['tool cron','Toolbox: cron uitleggen'],['tool regex','Toolbox: regex testen'],['tool pw','Toolbox: wachtwoord genereren'],['tool qr','Toolbox: QR-code maken']];
 let sel=0;
 function listCmds(){const q=$('#pin').value.trim().toLowerCase(),f=CMDS.filter(([c,d])=>!q||c.includes(q.split(' ')[0])||d.toLowerCase().includes(q));sel=Math.min(sel,Math.max(0,f.length-1));
  $('#plist').innerHTML=f.map(([c,d],i)=>`<li class="${i===sel?'sel':''}" data-c="${esc(c)}"><code>${esc(c.trim())}</code><span>${esc(d)}</span></li>`).join('')||'<li><span>Enter voert het commando uit</span></li>'}
@@ -948,6 +1068,8 @@ function run(raw){
   case'snake':$('#p-snake').focus({preventScroll:true});$('#p-snake').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});snNew();break;
   case'settings':case'instellingen':case'import':openSet();break;
   case'dig':case'whois':case'ipcalc':case'myip':{const k={dig:'dns',whois:'rdap',ipcalc:'cidr',myip:'ip'}[c.toLowerCase()];netPick(k,false);if(k==='dns'&&r[1]&&[...$('#nt').options].some(o=>o.value===r[1].toUpperCase()))$('#nt').value=r[1].toUpperCase();if(r[0])$('#nq').value=r[0];$('#p-net').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});netRun();break}
+  case'homelab':openSet();$('#sat').focus();break;
+  case'sync':apiInfo?(syncPush(true),toast('sync verstuurd')):toast('eerst de homelab-API verbinden');break;
   case'note':case'notitie':$('#nnew').click();$('#p-notes').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});break;
   case'export':copy(exportJSON());break;
   case'sudo':toast(`${nodeId} is niet in het sudoers-bestand. Dit incident wordt gerapporteerd.`);break;
@@ -1000,7 +1122,7 @@ addEventListener('online',()=>{toast('verbinding hersteld');sys()});addEventList
 /* ---------- start ---------- */
 clock();setInterval(clock,250);sys();setInterval(sys,1000);
 renderTodos();setInterval(renderTodos,60000);pickTool(tool);renderPomo();
-setLink();weather();setInterval(weather,900000);issPoll();ticker();hn();gh();uptime();renderUp();snDraw();snHud();renderNotes();netPick(netTool);
+setLink();weather();setInterval(weather,900000);issPoll();ticker();hn();gh();uptime();renderUp();snDraw();snHud();renderNotes();netPick(netTool);apiConnect(true);
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>

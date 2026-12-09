@@ -45,3 +45,36 @@ python3 -m http.server 8080   # open http://localhost:8080
 1. Merge naar `main`.
 2. Repo → Settings → Pages → *Deploy from a branch* → `main` / root.
 3. Open de URL op je telefoon → *Zet op beginscherm*: draait daarna als app (PWA, werkt offline voor de schil).
+
+## Homelab-API (Proxmox, back-ups, Coolify, meldingen, sync)
+
+Een kleine Node-server (`api/server.mjs`, geen dependencies) die het dashboard serveert én je homelab ontsluit. Je API-sleutels blijven op de server; het dashboard praat er alleen mee via één eigen token (`DASH_TOKEN`).
+
+| Endpoint | Wat |
+|---|---|
+| `GET /api/health` | publiek, alleen "ik leef" (voor de healthcheck) |
+| `GET /api/status` | welke koppelingen aan staan + actuele meldingen |
+| `GET /api/proxmox` | nodes (CPU/RAM/opslag) en alle VM's/containers |
+| `POST /api/proxmox/{node}/{qemu\|lxc}/{vmid}/{start\|shutdown\|stop\|reboot}` | aan/uit, alleen met `ALLOW_POWER=1` |
+| `GET /api/pbs` | datastore-gebruik en laatste back-up per VM/CT |
+| `GET /api/coolify` · `POST /api/coolify/{uuid}/deploy` | apps, status en redeploy |
+| `GET/PUT /api/sync` | taken, notities, sites en instellingen gelijk tussen apparaten |
+| `POST /api/notify/test` | testmelding naar ntfy |
+
+Daarnaast draait er een monitor (elke 60 s): je sites, Proxmox-nodes en back-ups ouder dan `BACKUP_MAX_AGE_H`. Bij een verandering (stuk én weer hersteld) krijg je een ntfy-melding op je telefoon. Een site moet 2× achter elkaar falen voordat je een melding krijgt.
+
+### Installeren op Coolify
+
+1. **Tokens aanmaken** (alleen-lezen waar het kan):
+   - Proxmox VE: Datacenter → Permissions → Users → `dashboard@pve` toevoegen. Daarna API Tokens → token `netwurker` (vinkje *Privilege Separation* uit, of geef de token zelf de rechten). Rol `PVEAuditor` op `/`, en voor aan/uit ook `PVEVMUser` (bevat `VM.PowerMgmt`).
+   - Proxmox Backup Server: Configuration → Access Control → user `dashboard@pbs` + API token, rol `DatastoreAudit` op `/datastore`.
+   - Coolify: Keys & Tokens → API tokens → token met *read* en *deploy*.
+   - ntfy: kies een lange, onraadbare topic-naam (of gebruik een access token op je eigen ntfy-server). Installeer de ntfy-app op je telefoon en abonneer je op dat topic.
+2. **In Coolify**: New Resource → je `dashboard`-repo → buildpack *Docker Compose* (of *Dockerfile*). Vul de variabelen uit `.env.example` in onder Environment Variables. `DASH_TOKEN` maak je met `openssl rand -hex 24`.
+3. Geef het een domein (bijv. `dash.jouwdomein.nl`) en deploy. Zet er bij voorkeur ook Cloudflare Access of Traefik basic-auth voor als het van buiten bereikbaar is.
+4. Open het dashboard op dat domein → `,` (instellingen) → plak `DASH_TOKEN` → **Verbind**. Het adresveld mag leeg blijven als het dashboard door de API zelf wordt geserveerd.
+5. Doe hetzelfde op je telefoon: daarna synchroniseren taken, notities en sites automatisch.
+
+Lokaal proberen: `cp .env.example .env`, vul in, en `docker compose up --build` (of `node api/server.mjs` met de variabelen in je shell).
+
+**Veiligheid**: de token zit in de `localStorage` van je browser en gaat níet mee in de JSON-back-up. Na 20 foute pogingen blokkeert de API dat IP 10 minuten. Aan/uit-knoppen werken pas met `ALLOW_POWER=1` en vragen in het dashboard om een tweede klik.
