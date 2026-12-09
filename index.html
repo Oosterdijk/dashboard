@@ -225,6 +225,43 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
 .rw{display:flex;gap:8px;flex-wrap:wrap}
 .fm textarea{min-height:110px;font-size:12px}
 .dlg{max-height:86vh;overflow:auto}
+.rain{margin-top:14px}
+.rh{font-size:15px;margin-bottom:8px}
+.rh b::before{content:"> ";color:var(--accent);font-family:var(--mono)}
+.rb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;height:70px}
+.rb div{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;min-height:0}
+.rb i{display:block;background:var(--soft);border-radius:2px}
+.rb i.w{background:var(--ink)}
+.rb small{font:13px var(--mono);color:var(--dim);height:16px;white-space:nowrap;overflow:visible}
+.ci{font:700 13px var(--mono);margin-left:4px}
+.ci.fail{color:var(--accent)}
+.ci.run{color:var(--accent);animation:blink 1.1s steps(1) infinite}
+.nbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.nbar select{flex:1 1 10rem}
+.nbar .btn{min-height:44px}
+.ngrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.ngrid textarea{min-height:300px;height:100%;font-size:14px}
+.nprev{border:1px dashed var(--line);border-radius:.55rem;padding:10px 14px;max-height:420px;overflow:auto;font-size:16px;overflow-wrap:anywhere}
+.nprev h1,.nprev h2,.nprev h3{font-family:var(--mono);margin:.5em 0 .3em;line-height:1.2;border:0;padding:0;display:block;color:var(--ink)}
+.nprev h1{font-size:24px;letter-spacing:-.03em}.nprev h2{font-size:19px}.nprev h3{font-size:16px}
+.nprev h2::before{content:none}
+.nprev p,.nprev ul,.nprev ol,.nprev pre,.nprev blockquote{margin:0 0 .7em}
+.nprev ul,.nprev ol{padding-left:1.3em}
+.nprev li.task{list-style:none;margin-left:-1.3em}
+.nprev li.task input{accent-color:var(--accent);width:1rem;height:1rem;margin-right:6px;vertical-align:-2px;min-height:0}
+.nprev code{background:var(--soft);border-radius:4px;padding:1px 5px;font-size:.88em}
+.nprev pre{background:var(--ink);color:var(--bg);border-radius:.55rem;padding:10px 12px;overflow:auto}
+.nprev pre code{background:none;padding:0;color:inherit}
+.nprev blockquote{border-left:4px solid var(--accent);padding-left:10px;color:var(--dim)}
+.nprev hr{border:0;border-top:1px dashed var(--line)}
+.nprev a{text-decoration-color:var(--accent)}
+.nview{display:none}
+.netf{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.netf select{flex:0 0 auto}
+.out mark{background:var(--accent);color:#0F1412;border-radius:2px}
+.out .add{color:var(--bg);font-weight:700}.out .del{color:var(--accent)}
+.out .qr{background:#fff;padding:10px;border-radius:.5rem;width:min(260px,100%);margin:4px 0}
+.out .qr svg{display:block;width:100%;height:auto}
 @media(max-width:900px){.ghtop{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1100px){.s8,.s4,.p,.col{grid-column:span 6}.hero,.iss,.gh{grid-column:span 12}}
 @media(max-width:700px){
@@ -242,6 +279,11 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
  .p h2 i{display:none}
  .log li{grid-template-columns:32px minmax(0,1fr) auto 36px}
  .log code{display:none}
+ .ngrid{grid-template-columns:minmax(0,1fr)}
+ .ngrid .nprev{display:none}
+ .ngrid.pv .nprev{display:block}
+ .ngrid.pv textarea{display:none}
+ .nview{display:inline-flex}
 }
 @media(prefers-reduced-motion:reduce){.tk{animation:none;flex-wrap:wrap}#toast div{animation:none}.cur{animation:none}.glitch *{animation:none!important}.btn:hover{transform:none}}
 </style>
@@ -276,6 +318,7 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
   <h2>Weer <i>// atmos.feed</i><span class="r" id="wxsrc"></span></h2>
   <div class="now"><pre class="art" id="wxart"></pre><div><div class="temp" id="wxt">--°</div><div class="cond" id="wxc">laden…</div></div></div>
   <dl class="kv" id="wxkv" style="margin-top:12px"></dl>
+  <div class="rain" id="wxr"></div>
   <div class="fig"><div class="lg"><b>24 uur</b> temperatuur · kans op regen</div><svg id="wxg"></svg></div>
   <ul class="days" id="wxd"></ul>
   <form id="wxf" class="inl"><input id="wxq" placeholder="Andere stad, bv. Utrecht" autocomplete="off" aria-label="Stad"><button class="btn pri">Zoek</button></form>
@@ -325,6 +368,19 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
   <div class="tabs" id="ttabs"></div>
   <textarea id="tx" spellcheck="false" aria-label="Invoer"></textarea>
   <div class="out"><pre id="to"></pre><button class="btn" id="tcp" type="button">Kopieer</button></div>
+ </section>
+
+ <section class="p" id="p-notes" tabindex="0" aria-label="Notities">
+  <h2>Notities <i>// ~/notes.md</i><span class="r" id="nsave"></span></h2>
+  <div class="nbar"><select id="nsel" aria-label="Kies notitie"></select><button class="btn" id="nnew" type="button">Nieuw</button><button class="btn" id="ndel" type="button">Verwijder</button><button class="btn nview" id="nview" type="button">Voorbeeld</button></div>
+  <div class="ngrid" id="ngrid"><textarea id="ned" spellcheck="false" aria-label="Notitie (markdown)"></textarea><div class="nprev" id="nprev"></div></div>
+ </section>
+
+ <section class="p" id="p-net" tabindex="0" aria-label="Netwerk-tools">
+  <h2>Netwerk <i>// dig · whois · ipcalc</i><span class="r" id="netsrc"></span></h2>
+  <div class="tabs" id="ntabs"><button class="btn" type="button" data-n="cidr">CIDR</button><button class="btn" type="button" data-n="ip">Mijn IP</button><button class="btn" type="button" data-n="dns">DNS</button><button class="btn" type="button" data-n="rdap">Whois</button></div>
+  <form class="netf" id="nf"><input id="nq" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Invoer"><select id="nt" aria-label="Recordtype"><option>A</option><option>AAAA</option><option>MX</option><option>TXT</option><option>NS</option><option>CNAME</option><option>CAA</option><option>SOA</option></select><button class="btn pri">Run</button></form>
+  <div class="out"><pre id="no"></pre><button class="btn" id="ncp" type="button">Kopieer</button></div>
  </section>
 
  <section class="p hn s8" id="p-hn" tabindex="0" aria-label="Hacker News">
@@ -394,7 +450,7 @@ const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim
 const nf=(n,d=0)=>Number(n).toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d});
 const live={koers:null,weer:null,iss:null,hn:null,github:null};
 function setLink(){const v=Object.values(live).filter(x=>x!==null),n=v.filter(Boolean).length;$('#link').innerHTML=`<i class="${n?'on':''}"></i>${n}/${Object.keys(live).length} feeds live`}
-async function getJSON(u,ms=7000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function getJSON(u,ms=7000,h){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal,headers:h});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 function toast(m){const d=document.createElement('div');d.textContent=m;$('#toast').append(d);setTimeout(()=>d.remove(),3800)}
 const nodeId=LS.get('node',null)||Math.random().toString(16).slice(2,6);LS.set('node',nodeId);$('#node').textContent='node '+nodeId;
 
@@ -484,9 +540,9 @@ const WMO=[[0,'Helder','sun'],[1,'Overwegend helder','sun'],[2,'Half bewolkt','p
 const ART={sun:"  \\   /  \n   .-.   \n― (   ) ―\n   `-’   \n  /   \\  ",part:"  \\  /   \n_ /\"\".-. \n  \\_(   ).\n  /(___(__)\n         ",cloud:"         \n   .--.  \n.-(    ).\n(___.__)_)\n         ",fog:"         \n_ - _ - _\n _ - _ - \n_ - _ - _\n         ",rain:"   .-.   \n  (   ). \n (___(__)\n  ‚ʻ‚ʻ‚ʻ  \n  ‚ʻ‚ʻ‚ʻ ",snow:"   .-.   \n  (   ). \n (___(__)\n  *  *  *\n *  *  * ",storm:"   .-.   \n  (   ). \n (___(__)\n  ‚ϟ‚ʻϟ  \n  ʻ‚ϟ‚ʻ "};
 const DIRS=['N','NO','O','ZO','Z','ZW','W','NW'];
 let city=LS.get('city',{name:'Amsterdam',lat:52.37,lon:4.89}),wx=null;
-function wxSample(){const h=new Date().getHours();return{current:{temperature_2m:6.4,apparent_temperature:3.1,relative_humidity_2m:87,weather_code:3,wind_speed_10m:22,wind_direction_10m:225},hourly:{time:[...Array(24)].map((_,i)=>i),temperature_2m:[...Array(24)].map((_,i)=>+(6+2.2*Math.sin(((h+i)%24-9)/24*2*Math.PI)).toFixed(1)),precipitation_probability:[...Array(24)].map((_,i)=>Math.round(Math.max(0,40*Math.sin(i/4)+20)))},daily:{time:[0,1,2,3].map(i=>{const d=new Date(Date.now()+i*864e5);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}),weather_code:[3,61,2,80],temperature_2m_max:[8,7,9,6],temperature_2m_min:[3,4,2,1],precipitation_sum:[.2,4.1,0,2.6]}}}
+function wxSample(){const h=new Date().getHours();return{current:{temperature_2m:6.4,apparent_temperature:3.1,relative_humidity_2m:87,weather_code:3,wind_speed_10m:22,wind_direction_10m:225},hourly:{time:[...Array(24)].map((_,i)=>i),temperature_2m:[...Array(24)].map((_,i)=>+(6+2.2*Math.sin(((h+i)%24-9)/24*2*Math.PI)).toFixed(1)),precipitation_probability:[...Array(24)].map((_,i)=>Math.round(Math.max(0,40*Math.sin(i/4)+20)))},daily:{time:[0,1,2,3].map(i=>{const d=new Date(Date.now()+i*864e5);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}),weather_code:[3,61,2,80],temperature_2m_max:[8,7,9,6],temperature_2m_min:[3,4,2,1],precipitation_sum:[.2,4.1,0,2.6]},minutely_15:(()=>{const d=new Date();d.setMinutes(Math.floor(d.getMinutes()/15)*15,0,0);return{time:[...Array(8)].map((_,i)=>{const x=new Date(+d+i*9e5);return`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}T${pad(x.getHours())}:${pad(x.getMinutes())}`}),precipitation:[0,0,0,.1,.4,.8,.3,0]}})()}}
 async function weather(){
- try{wx=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=4&forecast_hours=24&timezone=auto`);live.weer=true}
+ try{wx=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation_probability&minutely_15=precipitation&forecast_minutely_15=8&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=4&forecast_hours=24&timezone=auto`);live.weer=true}
  catch(e){wx=wxSample();live.weer=false}
  setLink();renderWx();
 }
@@ -494,6 +550,9 @@ function renderWx(){
  if(!wx)return;const c=wx.current,w=WMO.find(x=>x[0]===c.weather_code)||[0,'Onbekend','cloud'];
  $('#wxart').textContent=ART[w[2]];$('#wxt').innerHTML=`${nf(c.temperature_2m,1)}<small>°C</small>`;$('#wxc').textContent=`${w[1]} · ${city.name}`;
  $('#wxkv').innerHTML=[['Voelt als',nf(c.apparent_temperature,1)+' °C'],['Wind',`${Math.round(c.wind_speed_10m)} km/u ${DIRS[Math.round(c.wind_direction_10m/45)%8]}`],['Vochtigheid',c.relative_humidity_2m+'%']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+const mq=wx.minutely_15;if(mq&&mq.precipitation){const v=mq.precipitation.slice(0,8).map(x=>x||0),tm=mq.time.slice(0,8),mx=Math.max(.5,...v),fi=v.findIndex(x=>x>=.05),sum=v.reduce((a,b)=>a+b,0),tl=t=>String(t).slice(11,16);
+  const msg=fi<0?'Droog de komende 2 uur':fi===0?`Het regent nu · ${nf(sum,1)} mm in 2 uur`:`Regen vanaf ${tl(tm[fi])} · ${nf(sum,1)} mm`;
+  $('#wxr').innerHTML=`<div class="rh"><b>${msg}</b></div><div class="rb">${v.map((x,i)=>`<div title="${tl(tm[i])}: ${nf(x,1)} mm"><i style="height:${Math.max(3,x/mx*100)}%" class="${x>=.05?'w':''}"></i><small>${i%2?'':tl(tm[i])}</small></div>`).join('')}</div>`}
 const dl=wx.daily;if(dl)$('#wxd').innerHTML=dl.time.slice(1,4).map((t,j)=>{const i=j+1,w2=WMO.find(x=>x[0]===dl.weather_code[i])||[0,'Onbekend'];return`<li><b>${new Date(t+'T12:00').toLocaleDateString('nl-NL',{weekday:'short'})}</b><span>${w2[1]}</span><em>${nf(dl.precipitation_sum[i],1)} mm</em><strong>${Math.round(dl.temperature_2m_min[i])}° / ${Math.round(dl.temperature_2m_max[i])}°</strong></li>`}).join('');
  $('#wxsrc').textContent=live.weer?'open-meteo':'sim';$('#wxs').hidden=live.weer;drawWx();
 }
@@ -630,17 +689,43 @@ const TOOLS={
  uuid:{n:'UUID',ex:'5',f:s=>{const n=Math.min(50,Math.max(1,parseInt(s)||1));return[...Array(n)].map(uuid).join('\n')}},
  epoch:{n:'Epoch',ex:String(Math.floor(Date.now()/1000)),f:s=>{s=s.trim();if(/^-?\d+$/.test(s)){let n=+s;if(s.length>11)n/=1000;const d=new Date(n*1000);return`lokaal  ${d.toLocaleString('nl-NL')}\nUTC     ${d.toUTCString()}\nISO     ${d.toISOString()}\nhex     0x${Math.floor(n).toString(16)}`}const d=new Date(s);if(isNaN(d))throw Error('typ een timestamp of datum (bv. 2027-01-15 09:00)');return`unix s   ${Math.floor(d/1000)}\nunix ms  ${+d}\nISO      ${d.toISOString()}`}},
  kleur:{n:'Kleur',ex:'#ff2a6d',f:s=>{const m=s.trim().match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);if(!m)throw Error('typ een hexkleur, bv. #00e5ff');const [r,g,b]=hexToRgb(m[1]),[h,sa,l]=rgbToHsl(r,g,b);return`hex  #${m[1].toLowerCase()}\nrgb  rgb(${r} ${g} ${b})\nhsl  hsl(${h} ${sa}% ${l}%)\nluma ${nf((.2126*r+.7152*g+.0722*b)/255*100,0)}%`}},
+ regex:{n:'Regex',ex:'/(\\d{4})-(\\d{2})-(\\d{2})/g\nDeploy op 2026-12-09, back-up op 2026-12-08 en review op 2027-01-15.',f:s=>{const [h,...rest]=s.split('\n'),m=h.trim().match(/^\/(.*)\/([dgimsuvy]*)$/);if(!m)throw Error('eerste regel: /patroon/vlaggen, daarna de testtekst');const fl=m[2].includes('g')?m[2]:m[2]+'g',re=new RegExp(m[1],fl),txt=rest.join('\n');let out='',last=0,n=0,list=[];for(const x of txt.matchAll(re)){if(++n>500)break;out+=esc(txt.slice(last,x.index))+`<mark>${esc(x[0])||'∅'}</mark>`;last=x.index+x[0].length;list.push(`[${x.index}] ${x[0]}${x.length>1?'  → '+x.slice(1).map((g,i)=>`$${i+1}=${g??'∅'}`).join(' '):''}${x.groups?'  '+JSON.stringify(x.groups):''}`)}out+=esc(txt.slice(last));return{html:`${n} match${n===1?'':'es'}\n\n${out}\n\n${esc(list.join('\n'))}`,text:list.join('\n')}}},
+ cron:{n:'Cron',ex:'*/15 8-18 * * 1-5',f:s=>cronExplain(s.trim())},
+ diff:{n:'Diff',ex:'server {\n  listen 80;\n  root /var/www/oud;\n  gzip off;\n}\n---\nserver {\n  listen 443 ssl;\n  root /var/www/nieuw;\n  gzip on;\n  http2 on;\n}',f:s=>{const parts=s.split(/\n-{3,}\n/);if(parts.length<2)throw Error('zet een regel met --- tussen oud en nieuw');const A=parts[0].split('\n').slice(0,800),B=parts[1].split('\n').slice(0,800),n=A.length,m=B.length,L=[...Array(n+1)].map(()=>new Uint16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);const o=[];let i=0,j=0,ad=0,de=0;while(i<n||j<m){if(i<n&&j<m&&A[i]===B[j]){o.push('  '+esc(A[i]));i++;j++}else if(i<n&&(j>=m||L[i+1][j]>=L[i][j+1])){o.push(`<span class="del">- ${esc(A[i])}</span>`);i++;de++}else{o.push(`<span class="add">+ ${esc(B[j])}</span>`);j++;ad++}}return{html:`+${ad} −${de}\n\n`+o.join('\n'),text:o.join('\n').replace(/<[^>]+>/g,'')}}},
+ pw:{n:'Wachtwoord',ex:'24',f:s=>{const len=Math.min(128,Math.max(8,parseInt(s)||20)),C='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!#$%&*+-=?@^_',pick=()=>{const b=new Uint8Array(1);do crypto.getRandomValues(b);while(b[0]>=256-256%C.length);return C[b[0]%C.length]},bits=len*Math.log2(C.length);const pws=[...Array(6)].map(()=>[...Array(len)].map(pick).join(''));const yrs=2**bits/1e12/31557600;return`${pws.join('\n')}\n\nlengte ${len} · ${C.length} tekens · ≈ ${Math.round(bits)} bits entropie\nkraaktijd bij 10^12 pogingen/s: ${yrs>1e9?'> een miljard jaar':yrs>1?nf(yrs,0)+' jaar':'< 1 jaar, kies langer'}\n\n// typ een andere lengte, bv. 32`}},
+ qr:{n:'QR',ex:'https://netwurker.nl',f:async s=>{if(!s.trim())throw Error('typ tekst of een URL');await loadQR();const q=qrcode(0,'M');q.addData(s);q.make();return{html:`<div class="qr">${q.createSvgTag({cellSize:4,margin:2,scalable:true})}</div>${q.getModuleCount()}×${q.getModuleCount()} modules · foutcorrectie M`,text:s}}},
  url:{n:'URL',ex:'zoek?q=netwurker dashboard&taal=nl',f:s=>`encode → ${encodeURIComponent(s)}\n\ndecode → ${(()=>{try{return decodeURIComponent(s)}catch(e){return'(ongeldig)'}})()}`}
 };
 let tool=LS.get('tool','jwt');if(!TOOLS[tool])tool='jwt';
 $('#ttabs').innerHTML=Object.entries(TOOLS).map(([k,v])=>`<button class="btn" type="button" data-t="${k}">${v.n}</button>`).join('');
-async function runTool(){const o=$('#to');try{const r=await TOOLS[tool].f($('#tx').value);o.textContent=r;o.style.color=''}catch(e){o.textContent='✘ '+e.message;o.style.color='var(--accent)'}
+let qrP=null;
+function loadQR(){if(window.qrcode)return Promise.resolve();return qrP||(qrP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';sc.onload=ok;sc.onerror=()=>{qrP=null;no(Error('QR-bibliotheek kon niet laden'))};document.head.append(sc)}))}
+const DOW=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'],MON=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+function cronField(f,lo,hi,names){const set=new Set();for(let part of f.toLowerCase().split(',')){let step=1;const sp=part.split('/');if(sp[1]!==undefined){step=parseInt(sp[1]);if(!(step>0))throw Error('ongeldige stap in '+f)}part=sp[0];const nm=x=>{if(names){const i=names.indexOf(x.slice(0,3));if(i>=0)return i+(lo===1?1:0)}const n=parseInt(x);if(isNaN(n)||String(n)!==x.replace(/^0+(?=\d)/,''))throw Error(`ongeldig: "${x}"`);return n};let a,b;if(part==='*'){a=lo;b=hi}else if(part.includes('-')){[a,b]=part.split('-').map(nm)}else{a=nm(part);b=sp[1]!==undefined?hi:a}if(a<lo||b>hi||a>b)throw Error(`${part} valt buiten ${lo}-${hi}`);for(let v=a;v<=b;v+=step)set.add(v)}return set}
+function cronExplain(s){
+ const AL={'@yearly':'0 0 1 1 *','@annually':'0 0 1 1 *','@monthly':'0 0 1 * *','@weekly':'0 0 * * 0','@daily':'0 0 * * *','@midnight':'0 0 * * *','@hourly':'0 * * * *'};if(s==='@reboot')return'@reboot → één keer, bij het opstarten van het systeem';
+ const ex=AL[s]||s,f=ex.split(/\s+/);if(f.length!==5)throw Error('verwacht 5 velden: minuut uur dag maand weekdag');
+ const mi=cronField(f[0],0,59),hr=cronField(f[1],0,23),dm=cronField(f[2],1,31),mo=cronField(f[3],1,12,['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec']),dw0=cronField(f[4],0,7,['sun','mon','tue','wed','thu','fri','sat']);if(dw0.has(7)){dw0.delete(7);dw0.add(0)}
+ const lst=(set,fmt,all)=>set.size===all?null:[...set].sort((a,b)=>a-b).map(fmt).join(', ');
+ const parts=[];
+ if(mi.size===1&&hr.size===1)parts.push(`om ${pad([...hr][0])}:${pad([...mi][0])}`);
+ else{parts.push(mi.size===60?'elke minuut':f[0].startsWith('*/')?`elke ${f[0].slice(2)} minuten`:`op minuut ${lst(mi,String,60)}`);if(hr.size<24)parts.push(f[1].includes('-')&&!f[1].includes(',')?`tussen ${pad(Math.min(...hr))}:00 en ${pad(Math.max(...hr))}:59`:`in uur ${lst(hr,pad,24)}`)}
+ const dmR=f[2]!=='*',dwR=f[4]!=='*';
+ if(dmR)parts.push(`op dag ${lst(dm,String,31)} van de maand`);
+ if(dwR)parts.push((dmR?'of ':'')+`op ${lst(dw0,d=>DOW[d],7)}`);
+ if(mo.size<12)parts.push(`in ${lst(mo,m=>MON[m-1],12)}`);
+ const ok=d=>mi.has(d.getMinutes())&&hr.has(d.getHours())&&mo.has(d.getMonth()+1)&&(dmR&&dwR?(dm.has(d.getDate())||dw0.has(d.getDay())):(dm.has(d.getDate())&&dw0.has(d.getDay())));
+ const d=new Date();d.setSeconds(0,0);const nx=[];for(let i=0;i<527040*2&&nx.length<6;i++){d.setMinutes(d.getMinutes()+1);if(ok(d))nx.push(d.toLocaleString('nl-NL',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))}
+ return`${ex}${AL[s]?'  ('+s+')':''}\n\n→ ${parts.join(', ')}\n\nvolgende runs:\n${nx.map(x=>'  '+x).join('\n')||'  geen binnen 2 jaar'}`;
+}
+let toolTxt='';
+async function runTool(){const o=$('#to');try{const r=await TOOLS[tool].f($('#tx').value);if(r&&typeof r==='object'){o.innerHTML=r.html;toolTxt=r.text}else{o.textContent=r;toolTxt=r}o.style.color=''}catch(e){o.textContent='✘ '+e.message;o.style.color='var(--accent)'}
  if(tool==='kleur'){const m=$('#tx').value.trim().match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);if(m)o.style.borderLeft='10px solid #'+m[1];}else o.style.borderLeft=''}
 function pickTool(k){tool=k;LS.set('tool',k);$$('#ttabs .btn').forEach(b=>b.classList.toggle('on',b.dataset.t===k));$('#tx').value=TOOLS[k].ex;runTool()}
 $('#ttabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)pickTool(b.dataset.t)});
 $('#tx').addEventListener('input',runTool);
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('gekopieerd naar klembord')}catch(e){toast('kopiëren geweigerd door browser')}}
-$('#tcp').addEventListener('click',()=>copy($('#to').textContent));
+$('#tcp').addEventListener('click',()=>copy(toolTxt||$('#to').textContent));
 
 /* ---------- pomodoro ---------- */
 const LEN={focus:25*60,pauze:5*60};
@@ -686,6 +771,10 @@ async function gh(){
  if(ghUser){try{const u=encodeURIComponent(ghUser);[ev,repos]=await Promise.all([getJSON(`https://api.github.com/users/${u}/events/public?per_page=100`),getJSON(`https://api.github.com/users/${u}/repos?sort=pushed&per_page=5`)]);ok=Array.isArray(ev)}catch(e){why=e.message==='404'?`Gebruiker "${ghUser}" niet gevonden. Voorbeelddata.`:'Voorbeelddata: live ophalen lukt hier niet.'}}
  else why='Voorbeelddata: koppel je GitHub-account hieronder.';
  if(!ok){const S=ghSample();ev=S.ev;repos=S.repos}
+ let ci={},prs=null;
+ if(ok){const rs=(Array.isArray(repos)?repos:[]).slice(0,5),rr=await Promise.allSettled(rs.map(r=>getJSON(`https://api.github.com/repos/${r.full_name}/actions/runs?per_page=1`)));rr.forEach((x,i)=>{if(x.status==='fulfilled'){const w=x.value.workflow_runs?.[0];ci[rs[i].name]=w?(w.status!=='completed'?'run':w.conclusion||'none'):'none'}});try{prs=await getJSON(`https://api.github.com/search/issues?per_page=5&q=${encodeURIComponent('author:'+ghUser+' type:pr state:open')}`)}catch(e){}}
+ else{ci={dashboard:'success',dotfiles:'success',homelab:'failure',scripts:'none','netwurker-site':'run'};prs={total_count:2,items:[{title:'Back-up-script: retentie 14 dagen',html_url:'https://github.com',repository_url:'https://api.github.com/repos/jij/homelab',updated_at:new Date(Date.now()-5e6).toISOString()},{title:'Snake en uptime-monitor toevoegen',html_url:'https://github.com',repository_url:'https://api.github.com/repos/jij/dashboard',updated_at:new Date(Date.now()-9e7).toISOString()}]}}
+ const CIM={success:['✔','ok','geslaagd'],failure:['✘','fail','mislukt'],cancelled:['⊘','','geannuleerd'],timed_out:['✘','fail','time-out'],run:['●','run','bezig'],none:['–','','geen workflow']};
  live.github=ghUser?ok:null;setLink();
  $('#ghsrc').textContent=ok?'live · '+ghUser:'sim';$('#ghs').hidden=ok;$('#ghs').textContent=why;
  const cnt={};let commits=0;
@@ -696,8 +785,8 @@ async function gh(){
  let streak=0;for(let i=0;i<91;i++){const d=new Date(t);d.setDate(t.getDate()-i);if(cnt[dk(d)])streak++;else if(i>0)break}
  const wd=[0,0,0,0,0,0,0];Object.entries(cnt).forEach(([k,n])=>{const [y,m,dd]=k.split('-');wd[new Date(y,m-1,dd).getDay()]+=n});
  const rc={};ev.forEach(e=>{const n=e.repo?.name;if(n)rc[n]=(rc[n]||0)+1});const top=Object.entries(rc).sort((a,b)=>b[1]-a[1])[0];
- $('#ghkv').innerHTML=[['Events',nf(ev.length)],['Commits',nf(commits)],['Actieve dagen',Object.keys(cnt).length],['Streak',streak+(streak===1?' dag':' dagen')],['Drukste dag',['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'][wd.indexOf(Math.max(...wd))]],['Top repo',top?top[0].split('/').pop():'-']].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');
- $('#ghrepo').innerHTML=(Array.isArray(repos)?repos:[]).slice(0,5).map(r=>`<li><a href="${esc(r.html_url)}" target="_blank" rel="noopener">${esc(r.name)}</a><small>${r.language?esc(r.language)+' · ':''}★${nf(r.stargazers_count||0)} · ${ago(Date.parse(r.pushed_at))}</small></li>`).join('')||'<li><small>geen publieke repos</small></li>';
+ $('#ghkv').innerHTML=[['Events',nf(ev.length)],['Commits',nf(commits)],['Actieve dagen',Object.keys(cnt).length],['Streak',streak+(streak===1?' dag':' dagen')],['Drukste dag',['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'][wd.indexOf(Math.max(...wd))]],['Top repo',top?top[0].split('/').pop():'-'],["Open PR's",prs?nf(prs.total_count):'?']].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');
+ $('#ghrepo').innerHTML=(Array.isArray(repos)?repos:[]).slice(0,5).map(r=>`<li><a href="${esc(r.html_url)}" target="_blank" rel="noopener">${esc(r.name)}</a><small>${ci[r.name]?(([g,c,t])=>`<span class="ci ${c}" title="CI: ${t}">${g}</span> `)(CIM[ci[r.name]]||CIM.none):''}${r.language?esc(r.language)+' · ':''}★${nf(r.stargazers_count||0)} · ${ago(Date.parse(r.pushed_at))}</small></li>`).join('')||'<li><small>geen publieke repos</small></li>';
  const desc=e=>{const p=e.payload||{},r=e.repo?.name||'';switch(e.type){
   case'PushEvent':{const n=(p.size??p.commits?.length??1)||1;return[`push → ${r}`,p.commits?.[0]?.message?.split('\n')[0]||`${n} commit${n===1?'':'s'} naar ${(p.ref||'').replace('refs/heads/','')||'main'}`]}
   case'PullRequestEvent':return[`PR ${p.action||''} · ${r}#${p.number||''}`,p.pull_request?.title||''];
@@ -708,7 +797,7 @@ async function gh(){
   case'ForkEvent':return[`fork · ${r}`,''];
   case'ReleaseEvent':return[`release · ${r}`,p.release?.tag_name||''];
   default:return[`${(e.type||'').replace('Event','').toLowerCase()} · ${r}`,'']}};
- $('#ghev').innerHTML=ev.slice(0,6).map(e=>{const [a,b]=desc(e);return`<li><b>${esc(a)}</b><time>${ago(Date.parse(e.created_at))}</time>${b?`<span>${esc(b)}</span>`:''}</li>`}).join('');
+ $('#ghev').innerHTML=(prs?.items||[]).slice(0,2).map(x=>`<li><b>open PR · ${esc(String(x.repository_url||'').split('/').slice(-1)[0])}</b><time>${ago(Date.parse(x.updated_at))}</time><span><a href="${esc(x.html_url)}" target="_blank" rel="noopener" style="color:inherit">${esc(x.title)}</a></span></li>`).join('')+ev.slice(0,6).map(e=>{const [a,b]=desc(e);return`<li><b>${esc(a)}</b><time>${ago(Date.parse(e.created_at))}</time>${b?`<span>${esc(b)}</span>`:''}</li>`}).join('');
  clearTimeout(ghT);ghT=setTimeout(gh,ok?900000:1800000);
 }
 function ghSet(u){u=u.trim().replace(/^@/,'').replace(/^https?:\/\/github\.com\//,'').split('/')[0];if(u&&!/^[a-z\d](?:[a-z\d-]{0,38})$/i.test(u)){toast('ongeldige GitHub-naam');return}ghUser=u;LS.set('gh',u);toast(u?'github → '+u:'github ontkoppeld');gh()}
@@ -734,6 +823,62 @@ function renderUp(){
 function addSite(u){u=u.trim();if(!/^https?:\/\//i.test(u))u='https://'+u;try{const x=new URL(u);u=x.origin+(x.pathname==='/'?'':x.pathname)}catch(e){toast('ongeldige URL');return}if(sites.includes(u)){toast('staat er al in');return}if(sites.length>=10){toast('maximaal 10 sites');return}sites.push(u);LS.set('sites',sites);toast('monitor → '+u);uptime()}
 $('#upf').addEventListener('submit',e=>{e.preventDefault();addSite($('#upq').value);$('#upq').value=''});
 $('#sites').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;const [u]=sites.splice(+b.dataset.i,1);delete pings[u];LS.set('sites',sites);renderUp()});
+
+/* ---------- notes ---------- */
+let notes=LS.get('notes',null),noteId=LS.get('note','');
+if(!notes)notes=[{id:'n1',body:'# Homelab\n\nVoorbeeldnotitie: pas aan of verwijder.\n\n- [x] Proxmox geüpdatet\n- [ ] PBS-retentie nalopen\n- [ ] mini-API op Coolify zetten\n\n```\nssh root@pve.lan\n```\n\n> Tip: **vet**, *schuin*, `code` en [links](https://netwurker.nl) werken ook.',t:Date.now()}];
+if(!notes.find(n=>n.id===noteId))noteId=notes[0]?.id||'';
+const noteTitle=n=>(n.body.split('\n').find(l=>l.trim())||'naamloos').replace(/^#+\s*/,'').slice(0,40);
+function mdInline(t){return t.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<em>$2</em>').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')}
+function md(src){
+ const L=src.split('\n');let h='',list=null,code=null,para=[];
+ const flush=()=>{if(para.length){h+=`<p>${mdInline(para.join(' '))}</p>`;para=[]}if(list){h+=`</${list}>`;list=null}};
+ L.forEach((raw,i)=>{const l=esc(raw);
+  if(code!==null){if(/^```/.test(raw)){h+=`<pre><code>${code.join('\n')}</code></pre>`;code=null}else code.push(l);return}
+  if(/^```/.test(raw)){flush();code=[];return}
+  let m;
+  if(!raw.trim()){flush();return}
+  if(m=l.match(/^(#{1,3})\s+(.*)/)){flush();h+=`<h${m[1].length}>${mdInline(m[2])}</h${m[1].length}>`;return}
+  if(/^(-{3,}|\*{3,})$/.test(raw.trim())){flush();h+='<hr>';return}
+  if(m=l.match(/^&gt;\s?(.*)/)){flush();h+=`<blockquote>${mdInline(m[1])}</blockquote>`;return}
+  if(m=l.match(/^\s*[-*]\s+\[([ xX])\]\s+(.*)/)){if(para.length){h+=`<p>${mdInline(para.join(' '))}</p>`;para=[]}if(list!=='ul'){if(list)h+=`</${list}>`;h+='<ul>';list='ul'}h+=`<li class="task"><input type="checkbox" data-l="${i}" ${m[1]!==' '?'checked':''} aria-label="taak">${mdInline(m[2])}</li>`;return}
+  if(m=l.match(/^\s*([-*]|\d+\.)\s+(.*)/)){if(para.length){h+=`<p>${mdInline(para.join(' '))}</p>`;para=[]}const t=/\d/.test(m[1])?'ol':'ul';if(list!==t){if(list)h+=`</${list}>`;h+=`<${t}>`;list=t}h+=`<li>${mdInline(m[2])}</li>`;return}
+  if(list){h+=`</${list}>`;list=null}para.push(l)});
+ if(code!==null)h+=`<pre><code>${code.join('\n')}</code></pre>`;flush();return h||'<p style="color:var(--dim)">leeg · typ markdown links</p>';
+}
+const cur=()=>notes.find(n=>n.id===noteId);
+function renderNotes(keep){$('#nsel').innerHTML=notes.map(n=>`<option value="${n.id}" ${n.id===noteId?'selected':''}>${esc(noteTitle(n))}</option>`).join('');const n=cur();if(!keep)$('#ned').value=n?n.body:'';$('#nprev').innerHTML=md(n?n.body:'');$('#ndel').disabled=!n}
+let nT;function saveNotes(){LS.set('notes',notes);LS.set('note',noteId);const d=new Date();$('#nsave').textContent=`opgeslagen ${pad(d.getHours())}:${pad(d.getMinutes())}`}
+$('#ned').addEventListener('input',()=>{const n=cur();if(!n)return;n.body=$('#ned').value;n.t=Date.now();$('#nprev').innerHTML=md(n.body);clearTimeout(nT);nT=setTimeout(()=>{saveNotes();const o=$('#nsel').selectedOptions[0];if(o)o.textContent=noteTitle(n)},400)});
+$('#nsel').addEventListener('change',e=>{noteId=e.target.value;saveNotes();renderNotes()});
+$('#nnew').addEventListener('click',()=>{const n={id:'n'+Date.now().toString(36),body:'# Nieuwe notitie\n\n',t:Date.now()};notes.unshift(n);noteId=n.id;saveNotes();renderNotes();$('#ngrid').classList.remove('pv');$('#ned').focus()});
+$('#ndel').addEventListener('click',e=>{const b=e.target;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Zeker?';setTimeout(()=>{b.dataset.armed='';b.textContent='Verwijder'},3000);return}b.dataset.armed='';b.textContent='Verwijder';const n=cur();notes=notes.filter(x=>x!==n);noteId=notes[0]?.id||'';saveNotes();renderNotes();toast(`notitie "${noteTitle(n)}" verwijderd`)});
+$('#nview').addEventListener('click',()=>{const g=$('#ngrid');g.classList.toggle('pv');$('#nview').textContent=g.classList.contains('pv')?'Bewerk':'Voorbeeld'});
+$('#nprev').addEventListener('change',e=>{const c=e.target.closest('input[data-l]');const n=cur();if(!c||!n)return;const L=n.body.split('\n'),i=+c.dataset.l;L[i]=L[i].replace(/\[([ xX])\]/,c.checked?'[x]':'[ ]');n.body=L.join('\n');$('#ned').value=n.body;saveNotes()});
+
+/* ---------- network tools ---------- */
+const ip2n=s=>{const p=s.split('.').map(Number);if(p.length!==4||p.some(x=>!(x>=0&&x<=255)||!Number.isInteger(x)))throw Error('ongeldig IPv4-adres');return((p[0]<<24)>>>0)+(p[1]<<16)+(p[2]<<8)+p[3]},n2ip=n=>[n>>>24,n>>>16&255,n>>>8&255,n&255].join('.');
+const NET={
+ cidr:{ph:'192.168.178.0/24 of 10.0.0.5 255.255.252.0',ex:'192.168.178.0/24',run:async q=>{let [a,b]=q.trim().split(/[\s/]+/);let bits;if(b===undefined)bits=32;else if(b.includes('.')){const m=ip2n(b);bits=32-Math.log2((~m>>>0)+1);if(!Number.isInteger(bits))throw Error('ongeldig subnetmasker')}else bits=parseInt(b);if(!(bits>=0&&bits<=32))throw Error('prefix moet 0-32 zijn');
+  const ip=ip2n(a),mask=bits?((0xffffffff<<(32-bits))>>>0):0,net=(ip&mask)>>>0,bc=(net|~mask)>>>0,hosts=bits>=31?2**(32-bits):2**(32-bits)-2,o=ip>>>24,o2=ip>>>16&255;
+  const priv=o===10||(o===172&&o2>=16&&o2<=31)||(o===192&&o2===168)?'privé (RFC 1918)':o===100&&o2>=64&&o2<=127?'CGNAT (RFC 6598)':o===127?'loopback':o===169&&o2===254?'link-local':o>=224&&o<=239?'multicast':'publiek';
+  const bin=n=>n2ip(n).split('.').map(x=>(+x).toString(2).padStart(8,'0')).join('.');
+  return`adres       ${n2ip(ip)}/${bits}\nnetwerk     ${n2ip(net)}\nbroadcast   ${n2ip(bc)}\nmasker      ${n2ip(mask)}\nwildcard    ${n2ip(~mask>>>0)}\nhosts       ${bits>=31?n2ip(net)+' – '+n2ip(bc):n2ip(net+1)+' – '+n2ip(bc-1)}\naantal      ${nf(hosts)} bruikbaar\ntype        ${priv}\n\nmasker bin  ${bin(mask)}\nadres bin   ${bin(ip)}`}},
+ ip:{ph:'(geen invoer nodig)',ex:'',run:async()=>{const [a,b]=await Promise.allSettled([getJSON('https://api.ipify.org?format=json',6000),getJSON('https://api64.ipify.org?format=json',6000)]);if(a.status!=='fulfilled')throw Error('ipify onbereikbaar: live ophalen lukt hier niet');const v4=a.value.ip,v6=b.status==='fulfilled'&&b.value.ip.includes(':')?b.value.ip:'geen IPv6';return`IPv4   ${v4}\nIPv6   ${v6}\n\n// bron: ipify.org · je IP wordt nergens opgeslagen`}},
+ dns:{ph:'domein, bv. netwurker.nl',ex:'netwurker.nl',run:async q=>{const d=q.trim().replace(/^https?:\/\//,'').split('/')[0];if(!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(d))throw Error('ongeldige domeinnaam');const t=$('#nt').value,TY={1:'A',2:'NS',5:'CNAME',6:'SOA',15:'MX',16:'TXT',28:'AAAA',257:'CAA'};let r;try{r=await getJSON(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(d)}&type=${t}`,6000,{accept:'application/dns-json'})}catch(e){throw Error('DNS-over-HTTPS onbereikbaar: live ophalen lukt hier niet')}const st=['NOERROR','FORMERR','SERVFAIL','NXDOMAIN','NOTIMP','REFUSED'][r.Status]||r.Status;return`;; ${d} ${t} · status ${st}${r.AD?' · DNSSEC ✔':''}\n\n${(r.Answer||[]).map(a=>`${a.name.padEnd(24)} ${String(a.TTL).padStart(6)}  ${(TY[a.type]||a.type).padEnd(5)} ${a.data}`).join('\n')||'(geen records)'}\n\n// via Cloudflare 1.1.1.1 DoH`}},
+ rdap:{ph:'domein, bv. netwurker.nl',ex:'netwurker.nl',run:async q=>{const d=q.trim().replace(/^https?:\/\//,'').split('/')[0].toLowerCase();if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d))throw Error('ongeldige domeinnaam');let r;try{r=await getJSON('https://rdap.org/domain/'+encodeURIComponent(d),9000,{accept:'application/rdap+json'})}catch(e){throw Error(e.message==='404'?'domein niet gevonden (vrij?)':e.message==='429'?'registry zegt: te veel verzoeken, probeer het over een minuut opnieuw':'RDAP onbereikbaar: live ophalen lukt hier niet')}
+  const ev={};(r.events||[]).forEach(e=>ev[e.eventAction]=e.eventDate);const fd=x=>x?new Date(x).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'}):'–';
+  const reg=(r.entities||[]).find(e=>(e.roles||[]).includes('registrar')),vn=reg?.vcardArray?.[1]?.find(x=>x[0]==='fn')?.[3];
+  return`domein       ${r.ldhName||d}\nregistrar    ${vn||reg?.handle||'–'}\nstatus       ${(r.status||[]).join(', ')||'–'}\ngeregistreerd ${fd(ev.registration)}\ngewijzigd    ${fd(ev['last changed'])}\nverloopt     ${fd(ev.expiration)}\nDNSSEC       ${r.secureDNS?.delegationSigned?'aan':'uit'}\nnameservers  ${(r.nameservers||[]).map(n=>n.ldhName).join(', ')||'–'}\n\n// via RDAP, de opvolger van whois`}}
+};
+let netTool=LS.get('net','cidr');if(!NET[netTool])netTool='cidr';
+async function netRun(){const o=$('#no');o.style.color='';o.textContent='bezig…';try{o.textContent=await NET[netTool].run($('#nq').value)}catch(e){o.textContent='✘ '+e.message;o.style.color='var(--accent)'}}
+function netPick(k,run=true){netTool=k;LS.set('net',k);$$('#ntabs .btn').forEach(b=>b.classList.toggle('on',b.dataset.n===k));$('#nq').placeholder=NET[k].ph;$('#nq').value=NET[k].ex;$('#nq').hidden=k==='ip';$('#nt').hidden=k!=='dns';$('#netsrc').textContent=k==='cidr'?'lokaal':k==='ip'?'ipify':k==='dns'?'1.1.1.1':'rdap';if(run)netRun()}
+$('#ntabs').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)netPick(b.dataset.n)});
+$('#nf').addEventListener('submit',e=>{e.preventDefault();netRun()});
+$('#nq').addEventListener('input',()=>{if(netTool==='cidr')netRun()});
+$('#nt').addEventListener('change',netRun);
+$('#ncp').addEventListener('click',()=>copy($('#no').textContent));
 
 /* ---------- snake ---------- */
 const snc=$('#sn'),SN=18;let sn=null,snHi=LS.get('snhi',0),snTimer=null;
@@ -777,7 +922,7 @@ $('#sxi').addEventListener('click',()=>{try{const j=JSON.parse($('#sx').value),d
 $('#sxr').addEventListener('click',e=>{const b=e.target;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Zeker? Klik nogmaals';setTimeout(()=>{b.dataset.armed='';b.textContent='Alles wissen'},4000);return}try{Object.keys(localStorage).filter(k=>k.startsWith('nw.')).forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('nw.boot')}catch(e){}toast('alles gewist · herladen…');setTimeout(()=>location.reload(),700)});
 
 /* ---------- command palette ---------- */
-const CMDS=[['help','Toon alle sneltoetsen'],['theme auto','Volg licht/donker van je apparaat'],['theme licht','Altijd licht: papier en inkt'],['theme donker','Altijd donker'],['weather ','Weer voor een andere stad, bv. weather Rotterdam'],['todo ','Nieuwe taak committen'],['clear done','Afgeronde taken opruimen'],['pomo start','Focus-timer starten'],['pomo pauze','Focus-timer pauzeren'],['pomo reset','Focus-timer resetten'],['uuid','UUID genereren en kopiëren'],['tool jwt','Toolbox: JWT decoderen'],['tool sha','Toolbox: hashes'],['glitch','Glitch-modus aan/uit'],['fullscreen','Volledig scherm'],['reboot','Boot-sequence opnieuw'],['sudo ','Probeer het maar'],['github ','GitHub-account koppelen, bv. github torvalds'],['site ','Website toevoegen aan de uptime-monitor'],['snake','Een potje Snake'],['settings','Instellingen, back-up en import'],['export','Back-up als JSON naar klembord']];
+const CMDS=[['help','Toon alle sneltoetsen'],['theme auto','Volg licht/donker van je apparaat'],['theme licht','Altijd licht: papier en inkt'],['theme donker','Altijd donker'],['weather ','Weer voor een andere stad, bv. weather Rotterdam'],['todo ','Nieuwe taak committen'],['clear done','Afgeronde taken opruimen'],['pomo start','Focus-timer starten'],['pomo pauze','Focus-timer pauzeren'],['pomo reset','Focus-timer resetten'],['uuid','UUID genereren en kopiëren'],['tool jwt','Toolbox: JWT decoderen'],['tool sha','Toolbox: hashes'],['glitch','Glitch-modus aan/uit'],['fullscreen','Volledig scherm'],['reboot','Boot-sequence opnieuw'],['sudo ','Probeer het maar'],['github ','GitHub-account koppelen, bv. github torvalds'],['site ','Website toevoegen aan de uptime-monitor'],['snake','Een potje Snake'],['settings','Instellingen, back-up en import'],['export','Back-up als JSON naar klembord'],['dig ','DNS opvragen, bv. dig netwurker.nl MX'],['whois ','Domeininfo via RDAP'],['ipcalc ','Subnet berekenen, bv. ipcalc 10.0.0.0/22'],['myip','Je publieke IP-adres'],['note','Nieuwe notitie'],['tool cron','Toolbox: cron uitleggen'],['tool regex','Toolbox: regex testen'],['tool pw','Toolbox: wachtwoord genereren'],['tool qr','Toolbox: QR-code maken']];
 let sel=0;
 function listCmds(){const q=$('#pin').value.trim().toLowerCase(),f=CMDS.filter(([c,d])=>!q||c.includes(q.split(' ')[0])||d.toLowerCase().includes(q));sel=Math.min(sel,Math.max(0,f.length-1));
  $('#plist').innerHTML=f.map(([c,d],i)=>`<li class="${i===sel?'sel':''}" data-c="${esc(c)}"><code>${esc(c.trim())}</code><span>${esc(d)}</span></li>`).join('')||'<li><span>Enter voert het commando uit</span></li>'}
@@ -802,6 +947,8 @@ function run(raw){
   case'site':a?addSite(a):toast('gebruik: site <url>');break;
   case'snake':$('#p-snake').focus({preventScroll:true});$('#p-snake').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});snNew();break;
   case'settings':case'instellingen':case'import':openSet();break;
+  case'dig':case'whois':case'ipcalc':case'myip':{const k={dig:'dns',whois:'rdap',ipcalc:'cidr',myip:'ip'}[c.toLowerCase()];netPick(k,false);if(k==='dns'&&r[1]&&[...$('#nt').options].some(o=>o.value===r[1].toUpperCase()))$('#nt').value=r[1].toUpperCase();if(r[0])$('#nq').value=r[0];$('#p-net').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});netRun();break}
+  case'note':case'notitie':$('#nnew').click();$('#p-notes').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});break;
   case'export':copy(exportJSON());break;
   case'sudo':toast(`${nodeId} is niet in het sudoers-bestand. Dit incident wordt gerapporteerd.`);break;
   case'rm':toast('rm: toegang geweigerd. Netjes geprobeerd.');break;
@@ -853,7 +1000,7 @@ addEventListener('online',()=>{toast('verbinding hersteld');sys()});addEventList
 /* ---------- start ---------- */
 clock();setInterval(clock,250);sys();setInterval(sys,1000);
 renderTodos();setInterval(renderTodos,60000);pickTool(tool);renderPomo();
-setLink();weather();setInterval(weather,900000);issPoll();ticker();hn();gh();uptime();renderUp();snDraw();snHud();
+setLink();weather();setInterval(weather,900000);issPoll();ticker();hn();gh();uptime();renderUp();snDraw();snHud();renderNotes();netPick(netTool);
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>

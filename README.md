@@ -8,14 +8,16 @@ Persoonlijk dashboard in de huisstijl van netwurker.nl (papier, inkt en één or
 |---|---|---|
 | Klok | Lokale tijd, wereldklokken (SF, New York, Londen, Tokio), UTC, Unix-epoch, hex, binair, ISO-week, voortgang dag/week/jaar, aftelling naar de volgende "ronde" epoch | je apparaat |
 | Frametime-trace | Live oscilloscoop van je render-snelheid (fps / ms per frame) | je browser |
-| Weer | Actueel weer + ASCII-icoon, 24-uursgrafiek met regenkans, verwachting voor 3 dagen, stad zoeken | [Open-Meteo](https://open-meteo.com) (geen API-key) |
+| Weer | Actueel weer + ASCII-icoon, regen in de komende 2 uur per kwartier, 24-uursgrafiek met regenkans, verwachting voor 3 dagen, stad zoeken | [Open-Meteo](https://open-meteo.com) (geen API-key) |
 | Systeem | Cores, geheugen, scherm, netwerk, batterij, JS-heap, uptime | browser-API's |
 | ISS-tracker | Live positie op een gestippelde wereldkaart, baanvoorspelling, afstand tot jouw stad, volgende passage binnen 1.500 km | [wheretheiss.at](https://wheretheiss.at) |
 | Taken | Takenlijst als `git log` (commit, merge, revert) + grafiek van afgeronde taken per dag (14 dagen) | `localStorage` |
-| Toolbox | JWT-decoder, Base64, SHA-1/256/512, UUID, epoch-converter, kleur, URL-encode | lokaal |
+| Toolbox | JWT-decoder, Base64, SHA-1/256/512, UUID, epoch-converter, kleur, URL-encode, regex-tester, cron-uitlegger met volgende runs, diff, wachtwoordgenerator, QR-code | lokaal (QR-bibliotheek via cdnjs) |
+| Notities | Meerdere markdown-notities met live voorbeeld en aanvinkbare taken | `localStorage` |
+| Netwerk | CIDR/subnet-calculator, je publieke IP, DNS-lookup (DoH), whois via RDAP | lokaal, ipify, Cloudflare 1.1.1.1, rdap.org |
 | Hacker News | Top 10 | HN Firebase-API |
 | Focus | Pomodoro 25/5 met blokjes-voortgang | `localStorage` |
-| GitHub | Activiteit-heatmap (13 weken), commits, streak, drukste dag, recente repos en events. Koppel met `github <naam>` | GitHub REST-API (publiek, geen token) |
+| GitHub | Activiteit-heatmap (13 weken), CI-status per repo (✔/✘), open PR's, commits, streak, drukste dag, recente repos en events. Koppel met `github <naam>` | GitHub REST-API (publiek, geen token) |
 | Uptime | Ping-monitor voor je eigen sites: status, latency, sparkline, uptime-% | `fetch` vanuit je browser |
 | Snake | Spelletje in de huisstijl, pijltjes/wasd/swipe, highscore | `localStorage` |
 | Ticker | BTC, ETH, SOL, DOGE, ADA in euro | [CoinGecko](https://www.coingecko.com/en/api) |
@@ -28,7 +30,7 @@ Valt een feed weg (offline, geblokkeerd), dan toont het paneel duidelijk gemarke
 - `j` / `k`: volgend / vorig paneel, `gg` / `G`: boven / onder
 - `t`: nieuwe taak, `p`: focus-timer, `1` `2` `3`: weergave auto/licht/donker, `?`: hulp
 - `s`: Snake, `,`: instellingen (stad, GitHub, weergave, back-up/import als JSON, alles wissen)
-- Commando's ook: `github <naam>`, `site <url>`, `snake`, `settings`, `export`
+- Commando's ook: `github <naam>`, `site <url>`, `snake`, `settings`, `export`, `dig <domein> [type]`, `whois <domein>`, `ipcalc <cidr>`, `myip`, `note`
 - Op de telefoon: dock onderin met `>_`, `?` en de timer
 - Easter egg: de Konami-code
 
