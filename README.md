@@ -8,7 +8,7 @@ Persoonlijk dashboard in de huisstijl van netwurker.nl (papier, inkt en één or
 |---|---|---|
 | Klok | Lokale tijd, wereldklokken (SF, New York, Londen, Tokio), UTC, Unix-epoch, hex, binair, ISO-week, voortgang dag/week/jaar, aftelling naar de volgende "ronde" epoch | je apparaat |
 | Frametime-trace | Live oscilloscoop van je render-snelheid (fps / ms per frame) | je browser |
-| Weer | Actueel weer + ASCII-icoon, regen in de komende 2 uur per kwartier, 24-uursgrafiek met regenkans, verwachting voor 3 dagen, stad zoeken | [Open-Meteo](https://open-meteo.com) (geen API-key) |
+| Weer | Meerdere plaatsen (standaard Eanjum, Aldwâld en Drachten, in één API-verzoek), actueel weer + ASCII-icoon, regen in de komende 2 uur per kwartier, 24-uursgrafiek met regenkans, verwachting voor 3 dagen, stad zoeken | [Open-Meteo](https://open-meteo.com) (geen API-key) |
 | Systeem | Cores, geheugen, scherm, netwerk, batterij, JS-heap, uptime | browser-API's |
 | ISS-tracker | Live positie op een gestippelde wereldkaart, baanvoorspelling, afstand tot jouw stad, volgende passage binnen 1.500 km | [wheretheiss.at](https://wheretheiss.at) |
 | Taken | Takenlijst als `git log` (commit, merge, revert) + grafiek van afgeronde taken per dag (14 dagen) | `localStorage` |

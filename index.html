@@ -225,6 +225,12 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
 .rw{display:flex;gap:8px;flex-wrap:wrap}
 .fm textarea{min-height:110px;font-size:12px}
 .dlg{max-height:86vh;overflow:auto}
+.plc{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.plc button{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:4px 12px;min-height:38px;font:700 14px var(--mono)}
+.plc button span{font-weight:400;opacity:.75}
+.plc button.on{background:var(--ink);color:var(--bg)}
+.plc button.rm{border-color:var(--line);color:var(--dim);padding:4px 11px}
+.plc button.rm:hover{color:var(--accent);border-color:var(--accent)}
 .rain{margin-top:14px}
 .rh{font-size:15px;margin-bottom:8px}
 .rh b::before{content:"> ";color:var(--accent);font-family:var(--mono)}
@@ -347,12 +353,13 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
 
  <section class="p wx s4" id="p-wx" tabindex="0" aria-label="Weer">
   <h2>Weer <i>// atmos.feed</i><span class="r" id="wxsrc"></span></h2>
+  <div class="plc" id="wxp" role="group" aria-label="Plaatsen"></div>
   <div class="now"><pre class="art" id="wxart"></pre><div><div class="temp" id="wxt">--°</div><div class="cond" id="wxc">laden…</div></div></div>
   <dl class="kv" id="wxkv" style="margin-top:12px"></dl>
   <div class="rain" id="wxr"></div>
   <div class="fig"><div class="lg"><b>24 uur</b> temperatuur · kans op regen</div><svg id="wxg"></svg></div>
   <ul class="days" id="wxd"></ul>
-  <form id="wxf" class="inl"><input id="wxq" placeholder="Andere stad, bv. Utrecht" autocomplete="off" aria-label="Stad"><button class="btn pri">Zoek</button></form>
+  <form id="wxf" class="inl"><input id="wxq" placeholder="Plaats toevoegen, bv. Dokkum" autocomplete="off" aria-label="Stad"><button class="btn pri">Zoek</button></form>
   <div class="sample" id="wxs" hidden>Voorbeelddata: live ophalen lukt hier niet.</div>
  </section>
 
@@ -483,7 +490,7 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
 <div class="ov" id="set" role="dialog" aria-label="Instellingen"><div class="dlg">
  <h2 class="dh">Instellingen</h2>
  <div class="fm">
-  <label for="sc">Stad voor weer en ISS</label><div class="rw"><input id="sc" autocomplete="off"><button class="btn" id="scb" type="button">Opslaan</button></div>
+  <label for="sc">Plaats kiezen of toevoegen (weer en ISS)</label><div class="rw"><input id="sc" autocomplete="off"><button class="btn" id="scb" type="button">Opslaan</button></div>
   <label for="sg">GitHub-gebruikersnaam</label><div class="rw"><input id="sg" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="sgb" type="button">Koppel</button></div>
   <label for="sm">Weergave</label><select id="sm"><option value="auto">Automatisch (volgt je apparaat)</option><option value="licht">Licht</option><option value="donker">Donker</option></select>
   <label for="sau">Homelab-API: adres (leeg = dezelfde server als dit dashboard)</label><div class="rw"><input id="sau" placeholder="https://dash.jouwdomein.nl" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></div>
@@ -595,14 +602,22 @@ function sys(){
 const WMO=[[0,'Helder','sun'],[1,'Overwegend helder','sun'],[2,'Half bewolkt','part'],[3,'Bewolkt','cloud'],[45,'Mist','fog'],[48,'Rijpmist','fog'],[51,'Lichte motregen','rain'],[53,'Motregen','rain'],[55,'Dichte motregen','rain'],[56,'IJzel','rain'],[61,'Lichte regen','rain'],[63,'Regen','rain'],[65,'Zware regen','rain'],[66,'IJzel','rain'],[71,'Lichte sneeuw','snow'],[73,'Sneeuw','snow'],[75,'Zware sneeuw','snow'],[77,'Korrelsneeuw','snow'],[80,'Buien','rain'],[81,'Flinke buien','rain'],[82,'Hevige buien','rain'],[85,'Sneeuwbuien','snow'],[86,'Sneeuwbuien','snow'],[95,'Onweer','storm'],[96,'Onweer met hagel','storm'],[99,'Onweer met hagel','storm']];
 const ART={sun:"  \\   /  \n   .-.   \n― (   ) ―\n   `-’   \n  /   \\  ",part:"  \\  /   \n_ /\"\".-. \n  \\_(   ).\n  /(___(__)\n         ",cloud:"         \n   .--.  \n.-(    ).\n(___.__)_)\n         ",fog:"         \n_ - _ - _\n _ - _ - \n_ - _ - _\n         ",rain:"   .-.   \n  (   ). \n (___(__)\n  ‚ʻ‚ʻ‚ʻ  \n  ‚ʻ‚ʻ‚ʻ ",snow:"   .-.   \n  (   ). \n (___(__)\n  *  *  *\n *  *  * ",storm:"   .-.   \n  (   ). \n (___(__)\n  ‚ϟ‚ʻϟ  \n  ʻ‚ϟ‚ʻ "};
 const DIRS=['N','NO','O','ZO','Z','ZW','W','NW'];
-let city=LS.get('city',{name:'Amsterdam',lat:52.37,lon:4.89}),wx=null;
-function wxSample(){const h=new Date().getHours();return{current:{temperature_2m:6.4,apparent_temperature:3.1,relative_humidity_2m:87,weather_code:3,wind_speed_10m:22,wind_direction_10m:225},hourly:{time:[...Array(24)].map((_,i)=>i),temperature_2m:[...Array(24)].map((_,i)=>+(6+2.2*Math.sin(((h+i)%24-9)/24*2*Math.PI)).toFixed(1)),precipitation_probability:[...Array(24)].map((_,i)=>Math.round(Math.max(0,40*Math.sin(i/4)+20)))},daily:{time:[0,1,2,3].map(i=>{const d=new Date(Date.now()+i*864e5);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}),weather_code:[3,61,2,80],temperature_2m_max:[8,7,9,6],temperature_2m_min:[3,4,2,1],precipitation_sum:[.2,4.1,0,2.6]},minutely_15:(()=>{const d=new Date();d.setMinutes(Math.floor(d.getMinutes()/15)*15,0,0);return{time:[...Array(8)].map((_,i)=>{const x=new Date(+d+i*9e5);return`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}T${pad(x.getHours())}:${pad(x.getMinutes())}`}),precipitation:[0,0,0,.1,.4,.8,.3,0]}})()}}
+const PLACES0=[{name:'Eanjum',lat:53.37475,lon:6.12698},{name:'Aldwâld',lat:53.28193,lon:6.11447},{name:'Drachten',lat:53.11254,lon:6.0989}];
+let places=LS.get('places',null);if(!Array.isArray(places)||!places.length){places=PLACES0;LS.set('places',places)}
+let city=LS.get('city',places[0]),wx=null,wxAll=[];
+if(!places.some(p=>p.name===city.name)){city=places[0];LS.set('city',city)}
+const placeIdx=()=>Math.max(0,places.findIndex(p=>p.name===city.name));
+function wxSample(k=0){const h=new Date().getHours();return{current:{temperature_2m:+(5.1+k*.7).toFixed(1),apparent_temperature:3.1,relative_humidity_2m:87,weather_code:3,wind_speed_10m:22,wind_direction_10m:225},hourly:{time:[...Array(24)].map((_,i)=>i),temperature_2m:[...Array(24)].map((_,i)=>+(6+2.2*Math.sin(((h+i)%24-9)/24*2*Math.PI)).toFixed(1)),precipitation_probability:[...Array(24)].map((_,i)=>Math.round(Math.max(0,40*Math.sin(i/4)+20)))},daily:{time:[0,1,2,3].map(i=>{const d=new Date(Date.now()+i*864e5);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}),weather_code:[3,61,2,80],temperature_2m_max:[8,7,9,6],temperature_2m_min:[3,4,2,1],precipitation_sum:[.2,4.1,0,2.6]},minutely_15:(()=>{const d=new Date();d.setMinutes(Math.floor(d.getMinutes()/15)*15,0,0);return{time:[...Array(8)].map((_,i)=>{const x=new Date(+d+i*9e5);return`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}T${pad(x.getHours())}:${pad(x.getMinutes())}`}),precipitation:[0,0,0,.1,.4,.8,.3,0]}})()}}
 async function weather(){
- try{wx=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation_probability&minutely_15=precipitation&forecast_minutely_15=8&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=4&forecast_hours=24&timezone=auto`);live.weer=true}
- catch(e){wx=wxSample();live.weer=false}
+ try{const r=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${places.map(p=>p.lat).join(',')}&longitude=${places.map(p=>p.lon).join(',')}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation_probability&minutely_15=precipitation&forecast_minutely_15=8&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=4&forecast_hours=24&timezone=auto`);wxAll=Array.isArray(r)?r:[r];live.weer=true}
+ catch(e){wxAll=places.map((_,i)=>wxSample(i));live.weer=false}
+ wx=wxAll[placeIdx()]||wxAll[0];
  setLink();renderWx();
 }
-function renderWx(){
+function renderPlaces(){$('#wxp').innerHTML=places.map((p,i)=>{const c=wxAll[i]?.current;return`<button type="button" data-pl="${i}" class="${p.name===city.name?'on':''}" aria-pressed="${p.name===city.name}">${esc(p.name)}${c?`<span>${nf(c.temperature_2m,1)}°</span>`:''}</button>`}).join('')+(places.length>1?`<button type="button" class="rm" id="wxrm" title="${esc(city.name)} weghalen" aria-label="${esc(city.name)} weghalen">×</button>`:'')}
+function pickPlace(i){const p=places[i];if(!p)return;city=p;LS.set('city',city);passC.t=0;wx=wxAll[i]||wx;renderWx();drawMap()}
+$('#wxp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='wxrm'){const i=placeIdx(),n=places[i].name;places.splice(i,1);wxAll.splice(i,1);LS.set('places',places);toast(`${n} weggehaald`);pickPlace(0);return}pickPlace(+b.dataset.pl)});
+function renderWx(){renderPlaces();
  if(!wx)return;const c=wx.current,w=WMO.find(x=>x[0]===c.weather_code)||[0,'Onbekend','cloud'];
  $('#wxart').textContent=ART[w[2]];$('#wxt').innerHTML=`${nf(c.temperature_2m,1)}<small>°C</small>`;$('#wxc').textContent=`${w[1]} · ${city.name}`;
  $('#wxkv').innerHTML=[['Voelt als',nf(c.apparent_temperature,1)+' °C'],['Wind',`${Math.round(c.wind_speed_10m)} km/u ${DIRS[Math.round(c.wind_direction_10m/45)%8]}`],['Vochtigheid',c.relative_humidity_2m+'%']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
@@ -626,8 +641,10 @@ function drawWx(){
 }
 const wxRO=new ResizeObserver(drawWx);wxRO.observe($('#wxg'));redraws.push(drawWx);
 async function setCity(q){
+ const ex=places.findIndex(p=>p.name.toLowerCase()===q.toLowerCase()||p.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()===q.toLowerCase());if(ex>=0){pickPlace(ex);return}
  try{const r=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&language=nl&name='+encodeURIComponent(q));const g=r.results?.[0];if(!g){toast(`404: "${q}" niet gevonden`);return}
-  city={name:g.name,lat:g.latitude,lon:g.longitude};LS.set('city',city);passC.t=0;toast(`locatie → ${g.name}, ${g.country_code||''}`);weather();drawMap()}
+  if(places.length>=5){toast('maximaal 5 plaatsen · haal er eerst een weg met ×');return}
+  city={name:g.name,lat:g.latitude,lon:g.longitude};places.push(city);LS.set('places',places);LS.set('city',city);passC.t=0;toast(`plaats toegevoegd → ${g.name}${g.admin1?', '+g.admin1:''}`);await weather();drawMap()}
  catch(e){toast('geocoder onbereikbaar: alleen live beschikbaar')}
 }
 $('#wxf').addEventListener('submit',e=>{e.preventDefault();const q=$('#wxq').value.trim();if(q){setCity(q);$('#wxq').value=''}});
@@ -928,7 +945,7 @@ $('#sab').addEventListener('click',async()=>{api={url:$('#sau').value.trim(),tok
 $('#san').addEventListener('click',async()=>{try{await apiFetch('/api/notify/test',{method:'POST'});toast('testmelding verstuurd naar ntfy')}catch(e){toast('melding mislukt: '+e.message)}});
 
 /* ---------- sync between devices (via homelab API) ---------- */
-const SYNC_KEYS=['todos','stats','notes','note','sites','city','gh','mode','snhi','tool','net'];
+const SYNC_KEYS=['todos','stats','notes','note','sites','city','places','gh','mode','snhi','tool','net'];
 let syncTimer,lastPush='';
 const syncData=()=>{const o={};for(const k of SYNC_KEYS){const v=LS.get(k,undefined);if(v!==undefined)o[k]=v}return o};
 async function syncPush(force){if(!apiInfo?.features?.sync)return;const data=syncData(),js=JSON.stringify(data);if(js===lastPush&&!force)return;const t=Date.now();try{await apiFetch('/api/sync',{method:'PUT',body:JSON.stringify({t,data,force:!!force})});lastPush=js;LS.set('syncT',t)}catch(e){if(e.status===409){toast('nieuwere data op een ander apparaat · bijwerken…');syncPull(true)}}}
@@ -1042,7 +1059,7 @@ $('#sxi').addEventListener('click',()=>{try{const j=JSON.parse($('#sx').value),d
 $('#sxr').addEventListener('click',e=>{const b=e.target;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Zeker? Klik nogmaals';setTimeout(()=>{b.dataset.armed='';b.textContent='Alles wissen'},4000);return}try{Object.keys(localStorage).filter(k=>k.startsWith('nw.')).forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('nw.boot')}catch(e){}toast('alles gewist · herladen…');setTimeout(()=>location.reload(),700)});
 
 /* ---------- command palette ---------- */
-const CMDS=[['help','Toon alle sneltoetsen'],['theme auto','Volg licht/donker van je apparaat'],['theme licht','Altijd licht: papier en inkt'],['theme donker','Altijd donker'],['weather ','Weer voor een andere stad, bv. weather Rotterdam'],['todo ','Nieuwe taak committen'],['clear done','Afgeronde taken opruimen'],['pomo start','Focus-timer starten'],['pomo pauze','Focus-timer pauzeren'],['pomo reset','Focus-timer resetten'],['uuid','UUID genereren en kopiëren'],['tool jwt','Toolbox: JWT decoderen'],['tool sha','Toolbox: hashes'],['glitch','Glitch-modus aan/uit'],['fullscreen','Volledig scherm'],['reboot','Boot-sequence opnieuw'],['sudo ','Probeer het maar'],['github ','GitHub-account koppelen, bv. github torvalds'],['site ','Website toevoegen aan de uptime-monitor'],['snake','Een potje Snake'],['settings','Instellingen, back-up en import'],['export','Back-up als JSON naar klembord'],['dig ','DNS opvragen, bv. dig netwurker.nl MX'],['whois ','Domeininfo via RDAP'],['ipcalc ','Subnet berekenen, bv. ipcalc 10.0.0.0/22'],['myip','Je publieke IP-adres'],['note','Nieuwe notitie'],['homelab','Homelab-API verbinden (instellingen)'],['sync','Nu synchroniseren met je andere apparaten'],['tool cron','Toolbox: cron uitleggen'],['tool regex','Toolbox: regex testen'],['tool pw','Toolbox: wachtwoord genereren'],['tool qr','Toolbox: QR-code maken']];
+const CMDS=[['help','Toon alle sneltoetsen'],['theme auto','Volg licht/donker van je apparaat'],['theme licht','Altijd licht: papier en inkt'],['theme donker','Altijd donker'],['weather ','Plaats kiezen of toevoegen, bv. weather Drachten'],['todo ','Nieuwe taak committen'],['clear done','Afgeronde taken opruimen'],['pomo start','Focus-timer starten'],['pomo pauze','Focus-timer pauzeren'],['pomo reset','Focus-timer resetten'],['uuid','UUID genereren en kopiëren'],['tool jwt','Toolbox: JWT decoderen'],['tool sha','Toolbox: hashes'],['glitch','Glitch-modus aan/uit'],['fullscreen','Volledig scherm'],['reboot','Boot-sequence opnieuw'],['sudo ','Probeer het maar'],['github ','GitHub-account koppelen, bv. github torvalds'],['site ','Website toevoegen aan de uptime-monitor'],['snake','Een potje Snake'],['settings','Instellingen, back-up en import'],['export','Back-up als JSON naar klembord'],['dig ','DNS opvragen, bv. dig netwurker.nl MX'],['whois ','Domeininfo via RDAP'],['ipcalc ','Subnet berekenen, bv. ipcalc 10.0.0.0/22'],['myip','Je publieke IP-adres'],['note','Nieuwe notitie'],['homelab','Homelab-API verbinden (instellingen)'],['sync','Nu synchroniseren met je andere apparaten'],['tool cron','Toolbox: cron uitleggen'],['tool regex','Toolbox: regex testen'],['tool pw','Toolbox: wachtwoord genereren'],['tool qr','Toolbox: QR-code maken']];
 let sel=0;
 function listCmds(){const q=$('#pin').value.trim().toLowerCase(),f=CMDS.filter(([c,d])=>!q||c.includes(q.split(' ')[0])||d.toLowerCase().includes(q));sel=Math.min(sel,Math.max(0,f.length-1));
  $('#plist').innerHTML=f.map(([c,d],i)=>`<li class="${i===sel?'sel':''}" data-c="${esc(c)}"><code>${esc(c.trim())}</code><span>${esc(d)}</span></li>`).join('')||'<li><span>Enter voert het commando uit</span></li>'}
