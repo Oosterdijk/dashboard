@@ -29,6 +29,7 @@ Valt een feed weg (offline, geblokkeerd), dan toont het paneel duidelijk gemarke
 - `Ctrl K` of `/`: commando-palet (`help`, `theme donker`, `weather Utrecht`, `todo boodschappen`, `pomo start`, `uuid`, `tool jwt`, `glitch`, `reboot`, `sudo …`)
 - `j` / `k`: volgend / vorig paneel, `gg` / `G`: boven / onder
 - `t`: nieuwe taak, `p`: focus-timer, `1` `2` `3`: weergave auto/licht/donker, `?`: hulp
+- `-` / `+`: alles kleiner of groter op dit apparaat (klein, normaal, groot; ook bij instellingen)
 - `s`: Snake, `,`: instellingen (stad, GitHub, weergave, back-up/import als JSON, alles wissen)
 - Commando's ook: `github <naam>`, `site <url>`, `snake`, `settings`, `export`, `dig <domein> [type]`, `whois <domein>`, `ipcalc <cidr>`, `myip`, `note`
 - Op de telefoon: dock onderin met `>_`, `?` en de timer

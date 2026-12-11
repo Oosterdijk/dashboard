@@ -298,6 +298,64 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
 .led.run{background:var(--accent);animation:blink 1.1s steps(1) infinite}
 .fm .note{font-size:13px;color:var(--dim);margin:0}
 @media(max-width:900px){.ghtop{grid-template-columns:minmax(0,1fr)}}
+/* compact on laptop and desktop; the phone keeps its 44px touch targets */
+@media(min-width:701px){
+ body{font-size:15px;line-height:1.5}
+ .top{min-height:50px;padding-block:6px;gap:12px}
+ .brand svg{height:24px}
+ .kb{min-height:34px;padding:4px 10px;font-size:13px}
+ .tk{padding:5px 0}
+ .grid{gap:12px;padding:14px max(14px,2vw) 64px;max-width:1680px}
+ .col{gap:12px}
+ .p{padding:12px 14px 14px}
+ .p h2{margin:0 0 10px;padding-bottom:8px;font-size:14px}
+ .hero .row{gap:10px 28px}
+ .bigt{font-size:clamp(44px,5.2vw,76px)}
+ .date{font-size:15px;margin-top:4px}
+ .kv{font-size:13px;gap:2px 14px}
+ .prog{margin:12px 0 10px;gap:8px 20px}
+ .bar{font-size:13px}
+ .track{height:.45rem;margin-top:3px}
+ .fig{min-height:120px}
+ .zones{gap:6px;margin-bottom:10px}
+ .zones div{padding:4px 8px}
+ .zones b{font-size:16px}
+ .wx .temp{font-size:clamp(36px,3.6vw,50px)}
+ .wx .cond{font-size:15px}
+ .wx .fig{min-height:120px;margin-top:10px}
+ .art{font-size:12px}
+ .plc{margin-bottom:10px;gap:5px}
+ .plc button{min-height:30px;padding:2px 10px;font-size:13px}
+ .rain{margin-top:10px}
+ .rb{height:52px}
+ .days li{font-size:14px;padding:4px 0}
+ input,select,textarea{min-height:36px;padding:6px 10px;font-size:14px}
+ .btn{min-height:36px;padding:5px 12px;font-size:14px}
+ .tabs .btn{min-height:30px;padding:3px 11px;font-size:13px}
+ .meters{gap:8px;margin-top:12px}
+ .iss .fig{min-height:230px}
+ .iss .kv dd{font-size:15px}
+ .log li{padding:5px 0}
+ .log .dot{width:28px;height:28px}
+ .hn li{padding:5px 0}
+ .sites li{padding:5px 0}
+ .ev li{padding:5px 0}
+ .bk li,.apps li{padding:5px 0}
+ .gt{font-size:14px}
+ .gt td{padding:5px 8px}
+ .node{padding:8px 10px;gap:6px}
+ textarea{min-height:76px;font-size:13px}
+ .out pre{font-size:12px;padding:10px 12px;min-height:76px;max-height:220px}
+ .ngrid textarea{min-height:220px}
+ .nprev{max-height:340px;font-size:15px}
+ .tmr{padding:12px 14px;margin-bottom:10px}
+ .pomo .clk{font-size:clamp(40px,4vw,56px);margin:4px 0 2px}
+ .blocks{margin-top:10px}
+ .blocks i{height:14px}
+ .snb{max-width:300px}
+}
+html[data-size=klein] body{zoom:.88}
+html[data-size=groot] body{zoom:1.14}
 @media(max-width:1100px){.s8,.s4,.p,.col{grid-column:span 6}.hero,.iss,.gh,.pve{grid-column:span 12}}
 @media(max-width:700px){
  .grid{grid-template-columns:minmax(0,1fr);gap:12px;padding-bottom:110px}
@@ -482,6 +540,7 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
   <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Weergave: automatisch, licht, donker</dd>
   <dt><kbd>s</kbd></dt><dd>Snake starten · pijltjes of wasd sturen, spatie pauzeert</dd>
   <dt><kbd>,</kbd></dt><dd>Instellingen, back-up en import</dd>
+  <dt><kbd>-</kbd> <kbd>+</kbd></dt><dd>Alles kleiner / groter op dit apparaat</dd>
   <dt><kbd>?</kbd></dt><dd>Deze hulp</dd>
   <dt><kbd>Esc</kbd></dt><dd>Sluiten</dd>
   <dt><kbd>↑↑↓↓←→←→ba</kbd></dt><dd>Probeer maar</dd>
@@ -492,6 +551,7 @@ textarea{width:100%;min-height:92px;resize:vertical;font:14px var(--mono)}
  <div class="fm">
   <label for="sc">Plaats kiezen of toevoegen (weer en ISS)</label><div class="rw"><input id="sc" autocomplete="off"><button class="btn" id="scb" type="button">Opslaan</button></div>
   <label for="sg">GitHub-gebruikersnaam</label><div class="rw"><input id="sg" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="sgb" type="button">Koppel</button></div>
+  <label for="sz">Grootte op dit apparaat</label><select id="sz"><option value="klein">Klein</option><option value="normaal">Normaal</option><option value="groot">Groot</option></select>
   <label for="sm">Weergave</label><select id="sm"><option value="auto">Automatisch (volgt je apparaat)</option><option value="licht">Licht</option><option value="donker">Donker</option></select>
   <label for="sau">Homelab-API: adres (leeg = dezelfde server als dit dashboard)</label><div class="rw"><input id="sau" placeholder="https://dash.jouwdomein.nl" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></div>
   <label for="sat">Homelab-API: token (DASH_TOKEN)</label><div class="rw"><input id="sat" type="password" autocomplete="off"><button class="btn pri" id="sab" type="button">Verbind</button><button class="btn" id="san" type="button">Testmelding</button></div>
@@ -523,7 +583,10 @@ const redraws=[];
 function skin(n){if(!SKINS.includes(n))return false;const r=document.documentElement;if(n==='auto')r.removeAttribute('data-theme');else r.dataset.theme=n==='licht'?'light':'dark';LS.set('mode',n);return true}
 {const m=LS.get('mode','auto');if(m!=='auto')skin(m)}
 const redrawAll=()=>requestAnimationFrame(()=>redraws.forEach(f=>f()));
+const SIZES=['klein','normaal','groot'];
+function setSize(n){if(!SIZES.includes(n))return false;const r=document.documentElement;if(n==='normaal')delete r.dataset.size;else r.dataset.size=n;LS.set('size',n);redrawAll();return true}
 const themeMO=new MutationObserver(redrawAll);themeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+setSize(LS.get('size','normaal'));
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',redrawAll);
 
 /* ---------- boot ---------- */
@@ -1049,17 +1112,18 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&sn&&!sn.ov
 
 /* ---------- settings ---------- */
 function exportJSON(){const o={};try{for(const k of Object.keys(localStorage))if(k.startsWith('nw.')&&k!=='nw.api')o[k.slice(3)]=JSON.parse(localStorage.getItem(k))}catch(e){}return JSON.stringify({netwurker:1,datum:new Date().toLocaleString('nl-NL'),data:o},null,1)}
-function openSet(){closeAll();$('#set').classList.add('open');$('#sc').value=city.name;$('#sg').value=ghUser;$('#sm').value=LS.get('mode','auto');$('#sau').value=api.url;$('#sat').value=api.token;$('#sx').value=exportJSON();$('#sxr').textContent='Alles wissen';$('#sc').focus()}
+function openSet(){closeAll();$('#set').classList.add('open');$('#sc').value=city.name;$('#sg').value=ghUser;$('#sm').value=LS.get('mode','auto');$('#sz').value=LS.get('size','normaal');$('#sau').value=api.url;$('#sat').value=api.token;$('#sx').value=exportJSON();$('#sxr').textContent='Alles wissen';$('#sc').focus()}
 $('#setbtn').addEventListener('click',openSet);
 $('#scb').addEventListener('click',()=>{const v=$('#sc').value.trim();if(v&&v!==city.name)setCity(v)});
 $('#sgb').addEventListener('click',()=>ghSet($('#sg').value));
+$('#sz').addEventListener('change',e=>{setSize(e.target.value);toast('grootte → '+e.target.value)});
 $('#sm').addEventListener('change',e=>{skin(e.target.value);toast('weergave → '+e.target.value)});
 $('#sxc').addEventListener('click',()=>copy($('#sx').value));
 $('#sxi').addEventListener('click',()=>{try{const j=JSON.parse($('#sx').value),d=j.data||j;if(typeof d!=='object'||Array.isArray(d))throw 0;let n=0;for(const [k,v] of Object.entries(d)){if(/^[a-z]+$/i.test(k)&&k!=='api'){localStorage.setItem('nw.'+k,JSON.stringify(v));n++}}toast(`${n} onderdelen geïmporteerd · herladen…`);setTimeout(()=>location.reload(),700)}catch(e){toast('import mislukt: geen geldige back-up')}});
 $('#sxr').addEventListener('click',e=>{const b=e.target;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Zeker? Klik nogmaals';setTimeout(()=>{b.dataset.armed='';b.textContent='Alles wissen'},4000);return}try{Object.keys(localStorage).filter(k=>k.startsWith('nw.')).forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('nw.boot')}catch(e){}toast('alles gewist · herladen…');setTimeout(()=>location.reload(),700)});
 
 /* ---------- command palette ---------- */
-const CMDS=[['help','Toon alle sneltoetsen'],['theme auto','Volg licht/donker van je apparaat'],['theme licht','Altijd licht: papier en inkt'],['theme donker','Altijd donker'],['weather ','Plaats kiezen of toevoegen, bv. weather Drachten'],['todo ','Nieuwe taak committen'],['clear done','Afgeronde taken opruimen'],['pomo start','Focus-timer starten'],['pomo pauze','Focus-timer pauzeren'],['pomo reset','Focus-timer resetten'],['uuid','UUID genereren en kopiëren'],['tool jwt','Toolbox: JWT decoderen'],['tool sha','Toolbox: hashes'],['glitch','Glitch-modus aan/uit'],['fullscreen','Volledig scherm'],['reboot','Boot-sequence opnieuw'],['sudo ','Probeer het maar'],['github ','GitHub-account koppelen, bv. github torvalds'],['site ','Website toevoegen aan de uptime-monitor'],['snake','Een potje Snake'],['settings','Instellingen, back-up en import'],['export','Back-up als JSON naar klembord'],['dig ','DNS opvragen, bv. dig netwurker.nl MX'],['whois ','Domeininfo via RDAP'],['ipcalc ','Subnet berekenen, bv. ipcalc 10.0.0.0/22'],['myip','Je publieke IP-adres'],['note','Nieuwe notitie'],['homelab','Homelab-API verbinden (instellingen)'],['sync','Nu synchroniseren met je andere apparaten'],['tool cron','Toolbox: cron uitleggen'],['tool regex','Toolbox: regex testen'],['tool pw','Toolbox: wachtwoord genereren'],['tool qr','Toolbox: QR-code maken']];
+const CMDS=[['help','Toon alle sneltoetsen'],['theme auto','Volg licht/donker van je apparaat'],['theme licht','Altijd licht: papier en inkt'],['theme donker','Altijd donker'],['weather ','Plaats kiezen of toevoegen, bv. weather Drachten'],['todo ','Nieuwe taak committen'],['clear done','Afgeronde taken opruimen'],['pomo start','Focus-timer starten'],['pomo pauze','Focus-timer pauzeren'],['pomo reset','Focus-timer resetten'],['uuid','UUID genereren en kopiëren'],['tool jwt','Toolbox: JWT decoderen'],['tool sha','Toolbox: hashes'],['glitch','Glitch-modus aan/uit'],['fullscreen','Volledig scherm'],['reboot','Boot-sequence opnieuw'],['sudo ','Probeer het maar'],['github ','GitHub-account koppelen, bv. github torvalds'],['site ','Website toevoegen aan de uptime-monitor'],['snake','Een potje Snake'],['settings','Instellingen, back-up en import'],['export','Back-up als JSON naar klembord'],['dig ','DNS opvragen, bv. dig netwurker.nl MX'],['whois ','Domeininfo via RDAP'],['ipcalc ','Subnet berekenen, bv. ipcalc 10.0.0.0/22'],['myip','Je publieke IP-adres'],['note','Nieuwe notitie'],['size klein','Alles kleiner op dit apparaat'],['size normaal','Normale grootte'],['size groot','Alles groter op dit apparaat'],['homelab','Homelab-API verbinden (instellingen)'],['sync','Nu synchroniseren met je andere apparaten'],['tool cron','Toolbox: cron uitleggen'],['tool regex','Toolbox: regex testen'],['tool pw','Toolbox: wachtwoord genereren'],['tool qr','Toolbox: QR-code maken']];
 let sel=0;
 function listCmds(){const q=$('#pin').value.trim().toLowerCase(),f=CMDS.filter(([c,d])=>!q||c.includes(q.split(' ')[0])||d.toLowerCase().includes(q));sel=Math.min(sel,Math.max(0,f.length-1));
  $('#plist').innerHTML=f.map(([c,d],i)=>`<li class="${i===sel?'sel':''}" data-c="${esc(c)}"><code>${esc(c.trim())}</code><span>${esc(d)}</span></li>`).join('')||'<li><span>Enter voert het commando uit</span></li>'}
@@ -1085,6 +1149,7 @@ function run(raw){
   case'snake':$('#p-snake').focus({preventScroll:true});$('#p-snake').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});snNew();break;
   case'settings':case'instellingen':case'import':openSet();break;
   case'dig':case'whois':case'ipcalc':case'myip':{const k={dig:'dns',whois:'rdap',ipcalc:'cidr',myip:'ip'}[c.toLowerCase()];netPick(k,false);if(k==='dns'&&r[1]&&[...$('#nt').options].some(o=>o.value===r[1].toUpperCase()))$('#nt').value=r[1].toUpperCase();if(r[0])$('#nq').value=r[0];$('#p-net').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});netRun();break}
+  case'size':case'grootte':setSize(a)?toast('grootte → '+a):toast('opties: '+SIZES.join(', '));break;
   case'homelab':openSet();$('#sat').focus();break;
   case'sync':apiInfo?(syncPush(true),toast('sync verstuurd')):toast('eerst de homelab-API verbinden');break;
   case'note':case'notitie':$('#nnew').click();$('#p-notes').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});break;
@@ -1131,6 +1196,8 @@ addEventListener('keydown',e=>{
   case'p':pomoCmd('toggle');break;
   case's':$('#p-snake').focus({preventScroll:true});$('#p-snake').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});if(sn&&!sn.over){sn.paused=false;snHud()}else snNew();break;
   case',':openSet();break;
+  case'-':{const i=SIZES.indexOf(LS.get('size','normaal'));if(i>0){setSize(SIZES[i-1]);toast('grootte → '+SIZES[i-1])}break}
+  case'=':case'+':{const i=SIZES.indexOf(LS.get('size','normaal'));if(i<2){setSize(SIZES[i+1]);toast('grootte → '+SIZES[i+1])}break}
   case'1':case'2':case'3':skin(SKINS[+e.key-1]);toast('weergave → '+SKINS[+e.key-1]);break;
  }
 });
